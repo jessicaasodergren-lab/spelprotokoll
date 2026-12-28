@@ -7,6 +7,21 @@
 
   const App = (window.App = window.App || {});
 
+  App.icons = {
+    info: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
+    share: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
+    edit: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
+    up: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>`,
+    down: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`,
+    close: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+    plump: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="12" height="16" rx="2" fill="#fff"/><rect x="9" y="2" width="12" height="16" rx="2" fill="#fdf2e2"/><polyline points="12.5 10.5 14.5 12.5 18 8.5" stroke="#c77815" stroke-width="2.2"/></svg>`,
+    flip7: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="#fff"/><path d="M9.5 8.5h5L11 16" stroke="#c77815" stroke-width="2.4"/></svg>`,
+    chicago: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="#fff"/><path d="M12 7.5C12 7.5 8.5 10.8 8.5 13C8.5 14.4 9.6 15.2 10.7 15.2C11.4 15.2 11.8 14.8 12 14.4C12.2 14.8 12.6 15.2 13.3 15.2C14.4 15.2 15.5 14.4 15.5 13C15.5 10.8 12 7.5 12 7.5Z" fill="#1b4d3e"/><line x1="12" y1="14.5" x2="12" y2="17" stroke="#1b4d3e" stroke-width="2"/></svg>`,
+    yatzy: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="#fff"/><circle cx="8.5" cy="8.5" r="1.3" fill="#1b4d3e" stroke="none"/><circle cx="15.5" cy="8.5" r="1.3" fill="#1b4d3e" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="#c77815" stroke="none"/><circle cx="8.5" cy="15.5" r="1.3" fill="#1b4d3e" stroke="none"/><circle cx="15.5" cy="15.5" r="1.3" fill="#1b4d3e" stroke="none"/></svg>`,
+    custom: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" fill="#fff"/><path d="M9 4.5h6v-2H9v2z" fill="#fdf2e2"/><line x1="8.5" y1="10" x2="15.5" y2="10"/><line x1="8.5" y1="14" x2="15.5" y2="14"/><line x1="8.5" y1="17.5" x2="12.5" y2="17.5"/></svg>`,
+    plus: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`
+  };
+
   function uid() {
     return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
   }
@@ -145,7 +160,7 @@
   App.copyText = function (text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => {
-        App.showToast('Resultat kopierat till urklipp!');
+        App.showToast('Kopierat till urklipp!');
       }).catch(() => fallbackCopy(text));
     } else {
       fallbackCopy(text);
@@ -217,16 +232,23 @@
 
     if (!active) {
       headerTitle.textContent = 'Spelprotokoll';
-      headerSub.textContent = 'Plump • Flip7 • Chicago • Yatzy • Egna spel';
+      headerSub.textContent = 'Spelbord & spelglädje';
       headerActions.innerHTML = `
-        <button class="btn btn-header" onclick="window.App.openBackupModal()">Backup</button>
+        <button class="btn btn-header btn-header-icon" onclick="window.App.openInfoModal()" title="Om appen & lägg på hemskärmen" aria-label="Om appen">
+          ${App.icons.info}
+        </button>
+        <button class="btn btn-header" onclick="window.App.openBackupModal()" title="Spara eller flytta din spelhistorik">
+          Backup
+        </button>
       `;
       appEl.innerHTML = App.renderLobby();
     } else {
       headerTitle.textContent = active.title;
       headerSub.textContent = `${active.players.length} spelare: ${active.players.join(', ')}`;
       headerActions.innerHTML = `
-        <button class="btn btn-header" onclick="window.App.copyMatchResult('${active.id}')">Kopiera</button>
+        <button class="btn btn-header" onclick="window.App.openShareResultModal('${active.id}')" title="Dela eller kopiera ställningen">
+          ${App.icons.share} Dela
+        </button>
         <button class="btn btn-header" onclick="window.App.goToLobby()">Lobby</button>
       `;
 
@@ -292,6 +314,37 @@
       App.copyText(App.buildResultText(match));
     },
 
+    openShareResultModal(matchId) {
+      const match = App.state.ongoingMatches.find(m => m.id === matchId) || App.state.history.find(m => m.id === matchId);
+      if (!match) return;
+      const text = App.buildResultText(match);
+      const canNativeShare = !!navigator.share;
+
+      App.openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Dela ställning / resultat</h3>
+          <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Stäng</button>
+        </div>
+        <p class="muted" style="margin-top:0;">
+          Kopiera poänglistan nedan för att klistra in den i t.ex. WhatsApp, Messenger eller SMS.
+        </p>
+        <pre style="white-space:pre-wrap; font-family:inherit; background:var(--surface-alt); padding:12px; border-radius:10px; border:1px solid var(--border); margin:0 0 14px; font-size:14px;">${esc(text)}</pre>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button class="btn btn-primary btn-block" onclick="window.App.copyMatchResult('${match.id}')">📋 Kopiera text till SMS / WhatsApp</button>
+          ${canNativeShare ? `<button class="btn btn-secondary btn-block" onclick="window.App.nativeShareMatch('${match.id}')">📤 Skicka via telefonens appar...</button>` : ''}
+        </div>
+      `);
+    },
+
+    nativeShareMatch(matchId) {
+      const match = App.state.ongoingMatches.find(m => m.id === matchId) || App.state.history.find(m => m.id === matchId);
+      if (!match || !navigator.share) return;
+      navigator.share({
+        title: `Resultat: ${match.title}`,
+        text: App.buildResultText(match)
+      }).catch(() => {});
+    },
+
     copyHistoryResult(matchId) {
       const match = App.state.history.find(m => m.id === matchId);
       if (!match) return;
@@ -299,33 +352,55 @@
     },
 
     viewHistoryModal(matchId) {
-      const match = App.state.history.find(m => m.id === matchId);
-      if (!match) return;
-      const text = App.buildResultText(match);
+      App.openShareResultModal(matchId);
+    },
+
+    openInfoModal() {
       App.openModal(`
         <div class="modal-header">
-          <h3 class="modal-title">${esc(match.title)}</h3>
+          <h3 class="modal-title">Om Spelprotokoll</h3>
           <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Stäng</button>
         </div>
-        <pre style="white-space:pre-wrap; font-family:inherit; background:var(--surface-alt); padding:12px; border-radius:10px; border:1px solid var(--border); margin:0 0 14px;">${esc(text)}</pre>
-        <button class="btn btn-primary btn-block" onclick="window.App.copyHistoryResult('${match.id}')">📋 Kopiera resultat</button>
+
+        <div class="info-box">
+          <h4>Spelbord &amp; spelglädje</h4>
+          <p>En enkel, reklamfri app för att slippa papper och penna under spelkvällen. Appen är skapad av en spelglad lekman med hjälp av AI – säg till om ni kör med någon egen husregel som borde läggas till!</p>
+        </div>
+
+        <div class="info-box">
+          <h4>Var sparas mina spel och spelare?</h4>
+          <p>Allt (historik, snabbprofiler, egna spelmallar och pågående matcher) sparas <strong>lokalt i webbläsaren på just denna telefon eller dator</strong>. Inget skickas till någon server.</p>
+          <p style="margin-top:6px;">Om du öppnar appen på en annan enhet börjar den alltså med tomt blad. Använd knappen <strong>Backup</strong> för att spara eller flytta din historik!</p>
+        </div>
+
+        <div class="info-box">
+          <h4>Lägg appen på hemskärmen</h4>
+          <ul>
+            <li><strong>iPhone / iPad (Safari):</strong> Tryck på <strong>Dela-ikonen</strong> (rutan med pil uppåt) → välj <strong>Lägg till på hemskärmen</strong>.</li>
+            <li><strong>Android (Chrome):</strong> Tryck på menyn <strong>⋮</strong> uppe till höger → välj <strong>Lägg till på startskärmen</strong> (eller <em>Installera app</em>).</li>
+          </ul>
+        </div>
+
+        <button class="btn btn-primary btn-block" style="margin-top:6px;" onclick="window.App.openBackupModal()">
+          Säkerhetskopia (Backup / Flytta data)
+        </button>
       `);
     },
 
     openBackupModal() {
       App.openModal(`
         <div class="modal-header">
-          <h3 class="modal-title">Backup (Import & Export)</h3>
+          <h3 class="modal-title">Backup – Spara &amp; flytta data</h3>
           <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Stäng</button>
         </div>
         <p class="muted" style="margin-top:0;">
-          Exportera all sparad data (snabbprofiler, egna spelmallar, pågående matcher och historik) som en JSON-fil, eller importera en säkerhetskopia.
+          Eftersom allt sparas lokalt i din mobil/dator kan du här skapa en säkerhetskopia eller flytta dina sparade spel, favoriter och egna mallar till en ny telefon.
         </p>
         <div style="display:flex; flex-direction:column; gap:10px;">
-          <button class="btn btn-primary btn-block" onclick="window.App.exportJSONFile()">⬇ Ladda ner JSON-backup</button>
-          <button class="btn btn-secondary btn-block" onclick="window.App.copyJSONBackup()">📋 Kopiera JSON till urklipp</button>
+          <button class="btn btn-primary btn-block" onclick="window.App.exportJSONFile()">⬇ Ladda ner säkerhetskopia (.json)</button>
+          <button class="btn btn-secondary btn-block" onclick="window.App.copyJSONBackup()">📋 Kopiera backup-data till urklipp</button>
           <div class="divider"></div>
-          <label class="field-label">Importera från JSON-fil</label>
+          <label class="field-label">Återställ eller hämta från en annan enhet</label>
           <input type="file" accept=".json,application/json" onchange="window.App.importJSONFile(event)" />
         </div>
       `);
@@ -342,7 +417,7 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      App.showToast('Backup nedladdad!');
+      App.showToast('Säkerhetskopia nedladdad!');
     },
 
     copyJSONBackup() {
@@ -357,7 +432,7 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (!parsed || typeof parsed !== 'object') throw new Error('Ogiltigt format');
-          if (!confirm('Vill du ersätta din nuvarande data med denna backup?')) return;
+          if (!confirm('Vill du ersätta din nuvarande data med denna säkerhetskopia?')) return;
           const def = defaultState();
           App.state = {
             favorites: Array.isArray(parsed.favorites) ? parsed.favorites : def.favorites,

@@ -147,6 +147,24 @@
     `;
   }
 
+  function renderShareAppCard() {
+    const canShare = !!navigator.share;
+    return `
+      <div class="card" style="background:var(--surface-alt);">
+        <div class="flex-between">
+          <div>
+            <strong style="font-size:15px;">Dela appen med vänner</strong>
+            <div class="muted" style="font-size:13px;">Skicka länken så andra också kan lägga in den på mobilen.</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${canShare ? `<button class="btn btn-primary btn-sm" onclick="window.App.shareAppLink()">${App.icons.share} Dela länk</button>` : ''}
+            <button class="btn btn-secondary btn-sm" onclick="window.App.copyAppLink()">Kopiera länk</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderOngoingTab() {
     if (App.state.ongoingMatches.length === 0) {
       return `<div class="card"><div class="empty-state">Inga pågående matcher just nu. Starta ett nytt spel under fliken "Nytt spel"!</div></div>`;
@@ -255,6 +273,7 @@
         }
         html += renderLobbyPlayersCard();
         html += renderLobbyGameSelectCard();
+        html += renderShareAppCard();
       } else if (tab === 'ongoing') {
         html += renderOngoingTab();
       } else if (tab === 'history') {

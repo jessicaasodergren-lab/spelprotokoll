@@ -43,7 +43,8 @@
       ui: {
         lobbyTab: 'new',
         plumpView: 'play',
-        flip7View: 'play'
+        flip7View: 'play',
+        chicagoView: 'play'
       }
     };
   }
@@ -160,7 +161,10 @@
       extra = `Rundor: ${completed}/${match.rounds.length}`;
     } else if (match.type === 'flip7') {
       ranked = App.getFlip7Standings(match).ranked;
-      extra = `Rundor: ${match.rounds.length} (Mål: ${match.settings.targetScore} p)`;
+      extra = `Omgångar: ${match.rounds.length} (Mål: ${match.settings.targetScore} p)`;
+    } else if (match.type === 'chicago') {
+      ranked = App.getChicagoStandings(match).ranked;
+      extra = `Givar: ${match.rounds.length} (Mål: ${match.settings.targetScore} p)`;
     } else if (match.type === 'yatzy') {
       ranked = App.getYatzyStandings(match).ranked;
     } else if (match.type === 'custom') {
@@ -213,7 +217,7 @@
 
     if (!active) {
       headerTitle.textContent = 'Spelprotokoll';
-      headerSub.textContent = 'Plump • Flip7 • Yatzy • Egna spel';
+      headerSub.textContent = 'Plump • Flip7 • Chicago • Yatzy • Egna spel';
       headerActions.innerHTML = `
         <button class="btn btn-header" onclick="window.App.openBackupModal()">Backup</button>
       `;
@@ -228,6 +232,7 @@
 
       if (active.type === 'plump') appEl.innerHTML = App.renderPlumpGame(active);
       else if (active.type === 'flip7') appEl.innerHTML = App.renderFlip7Game(active);
+      else if (active.type === 'chicago') appEl.innerHTML = App.renderChicagoGame(active);
       else if (active.type === 'yatzy') appEl.innerHTML = App.renderYatzyGame(active);
       else if (active.type === 'custom') appEl.innerHTML = App.renderCustomGame(active);
     }

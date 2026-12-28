@@ -100,7 +100,7 @@
           <h2 class="card-title">2. Välj spel</h2>
           <span class="badge ${canStartMulti ? 'badge-success' : 'badge-neutral'}">${count} spelare valda</span>
         </div>
-        ${!canStartMulti ? `<div class="alert alert-accent">Plump, Flip7 och Chicago kräver minst 2 spelare. Yatzy kan spelas från 1 spelare.</div>` : ''}
+        ${!canStartMulti ? `<div class="alert alert-accent">Plump, Flip7, Chicago och Kanasta kräver minst 2 spelare. Yatzy kan spelas från 1 spelare.</div>` : ''}
 
         <div class="game-grid">
           <button class="game-tile" onclick="window.App.openStartPlumpModal()" ${!canStartMulti ? 'disabled' : ''}>
@@ -125,6 +125,14 @@
               <div class="game-tile-title">Chicago</div>
             </div>
             <div class="game-tile-desc">Pokerhänder, Sistan (+5), Chicago (±15) &amp; köpstopp.</div>
+          </button>
+
+          <button class="game-tile" onclick="window.App.openStartCanastaModal()" ${!canStartMulti ? 'disabled' : ''}>
+            <div class="game-tile-head">
+              <div class="game-icon-box">${icons.canasta}</div>
+              <div class="game-tile-title">Kanasta</div>
+            </div>
+            <div class="game-tile-desc">2, 3 eller 4 spelare • Boken (5 000 p) &amp; regelguide.</div>
           </button>
 
           <button class="game-tile" onclick="window.App.startYatzyGame()" ${!canStartYatzy ? 'disabled' : ''}>
@@ -195,6 +203,7 @@
       if (m.type === 'plump') winnerText = App.getPlumpStandings(m).ranked[0]?.name + ' vann (' + App.getPlumpStandings(m).ranked[0]?.score + ' p)';
       else if (m.type === 'flip7') winnerText = App.getFlip7Standings(m).ranked[0]?.name + ' vann (' + App.getFlip7Standings(m).ranked[0]?.score + ' p)';
       else if (m.type === 'chicago') winnerText = App.getChicagoStandings(m).ranked[0]?.name + ' vann (' + App.getChicagoStandings(m).ranked[0]?.score + ' p)';
+      else if (m.type === 'canasta') winnerText = App.getCanastaStandings(m).ranked[0]?.name + ' vann (' + (App.getCanastaStandings(m).ranked[0]?.score || 0).toLocaleString('sv-SE') + ' p)';
       else if (m.type === 'yatzy') winnerText = App.getYatzyStandings(m).ranked[0]?.name + ' vann (' + App.getYatzyStandings(m).ranked[0]?.score + ' p)';
       else if (m.type === 'custom') winnerText = App.getCustomStandings(m).ranked[0]?.name + ' vann (' + App.getCustomStandings(m).ranked[0]?.score + ' p)';
 

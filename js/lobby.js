@@ -5,6 +5,7 @@
     const players = App.state.lobbyPlayers;
     const favs = App.state.favorites;
     const esc = App.esc;
+    const icons = App.icons;
 
     const favChips = favs.length ? favs.map((name, i) => {
       const inMatch = players.includes(name);
@@ -13,7 +14,9 @@
           <button class="fav-chip-btn" onclick="window.App.toggleFavInMatch(${i})" title="${inMatch ? 'Ta bort från matchen' : 'Lägg till i matchen'}">
             ${inMatch ? '✓ ' : '+ '}${esc(name)}
           </button>
-          <button class="fav-chip-del" onclick="window.App.editFavoriteModal(${i})" title="Ändra eller ta bort favorit">✎</button>
+          <button class="fav-chip-del" onclick="window.App.editFavoriteModal(${i})" title="Ändra eller ta bort snabbprofil" aria-label="Redigera ${esc(name)}">
+            ${icons.edit}
+          </button>
         </div>
       `;
     }).join('') : `<span class="muted">Inga sparade snabbprofiler ännu.</span>`;
@@ -25,9 +28,15 @@
           <span class="player-name-text">${esc(p)}</span>
         </div>
         <div class="player-item-actions">
-          <button class="btn btn-secondary btn-xs" onclick="window.App.moveLobbyPlayer(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Flytta upp">↑</button>
-          <button class="btn btn-secondary btn-xs" onclick="window.App.moveLobbyPlayer(${idx}, 1)" ${idx === players.length - 1 ? 'disabled' : ''} title="Flytta ner">↓</button>
-          <button class="btn btn-danger-soft btn-xs" onclick="window.App.removeLobbyPlayer(${idx})" title="Ta bort">✕</button>
+          <button class="btn btn-secondary btn-icon-sq" onclick="window.App.moveLobbyPlayer(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Flytta upp" aria-label="Flytta upp">
+            ${icons.up}
+          </button>
+          <button class="btn btn-secondary btn-icon-sq" onclick="window.App.moveLobbyPlayer(${idx}, 1)" ${idx === players.length - 1 ? 'disabled' : ''} title="Flytta ner" aria-label="Flytta ner">
+            ${icons.down}
+          </button>
+          <button class="btn btn-danger-soft btn-icon-sq" onclick="window.App.removeLobbyPlayer(${idx})" title="Ta bort spelare" aria-label="Ta bort">
+            ${icons.close}
+          </button>
         </div>
       </div>
     `).join('') : `<div class="empty-state">Lägg till minst 2 spelare (eller klicka på snabbprofilerna ovan) för att börja spela.</div>`;
@@ -52,13 +61,13 @@
         </div>
 
         <div style="margin-bottom: 14px;">
-          <label class="field-label">Snabbprofiler (klicka för att välja/ta bort)</label>
+          <label class="field-label">Snabbprofiler (tryck på namn för att välja, penna för att ändra)</label>
           <div class="chip-wrap">${favChips}</div>
         </div>
 
         <div class="divider"></div>
 
-        <label class="field-label">Turordning i matchen</label>
+        <label class="field-label">Turordning i matchen (använd pilarna för att byta plats)</label>
         <div class="player-list">${playerRows}</div>
       </div>
     `;
@@ -70,10 +79,14 @@
     const canStartYatzy = count >= 1;
     const plumpMax = count >= 2 ? App.getPlumpMaxCards(count) : '—';
     const esc = App.esc;
+    const icons = App.icons;
 
     const customTiles = App.state.customTemplates.map(tpl => `
       <button class="game-tile" onclick="window.App.startCustomGame('${tpl.id}')" ${!canStartYatzy ? 'disabled' : ''}>
-        <div class="game-tile-title">📋 ${esc(tpl.name)}</div>
+        <div class="game-tile-head">
+          <div class="game-icon-box">${icons.custom}</div>
+          <div class="game-tile-title">${esc(tpl.name)}</div>
+        </div>
         <div class="game-tile-desc">
           ${tpl.mode === 'categories' ? `${tpl.categories.length} kategorier` : (tpl.maxRounds > 0 ? `${tpl.maxRounds} rundor` : 'Fria rundor')} •
           ${tpl.winCondition === 'lowest' ? 'Lägst vinner' : 'Högst vinner'}
@@ -91,29 +104,42 @@
 
         <div class="game-grid">
           <button class="game-tile" onclick="window.App.openStartPlumpModal()" ${!canStartMulti ? 'disabled' : ''}>
-            <div class="game-tile-title">🃏 Plump</div>
-            <div class="game-tile-desc">Strikt bud- & stickvalidering. Max ${plumpMax} kort.</div>
+            <div class="game-tile-head">
+              <div class="game-icon-box">${icons.plump}</div>
+              <div class="game-tile-title">Plump</div>
+            </div>
+            <div class="game-tile-desc">Strikt bud- &amp; stickvalidering. Max ${plumpMax} kort.</div>
           </button>
 
           <button class="game-tile" onclick="window.App.openStartFlip7Modal()" ${!canStartMulti ? 'disabled' : ''}>
-            <div class="game-tile-title">7️⃣ Flip7</div>
-            <div class="game-tile-desc">Korträknare med Tjock (0) & Flip 7 (+15). Först till 200 p.</div>
+            <div class="game-tile-head">
+              <div class="game-icon-box">${icons.flip7}</div>
+              <div class="game-tile-title">Flip7</div>
+            </div>
+            <div class="game-tile-desc">Korträknare med Tjock (0) &amp; Flip 7 (+15). Först till 200 p.</div>
           </button>
 
           <button class="game-tile" onclick="window.App.openStartChicagoModal()" ${!canStartMulti ? 'disabled' : ''}>
-            <div class="game-tile-title">♠️ Chicago</div>
-            <div class="game-tile-desc">Pokerhänder, sista sticket (+5), Chicago (±15) & köpstopp.</div>
+            <div class="game-tile-head">
+              <div class="game-icon-box">${icons.chicago}</div>
+              <div class="game-tile-title">Chicago</div>
+            </div>
+            <div class="game-tile-desc">Pokerhänder, Sistan (+5), Chicago (±15) &amp; köpstopp.</div>
           </button>
 
           <button class="game-tile" onclick="window.App.startYatzyGame()" ${!canStartYatzy ? 'disabled' : ''}>
-            <div class="game-tile-title">🎲 Svenskt Yatzy</div>
+            <div class="game-tile-head">
+              <div class="game-icon-box">${icons.yatzy}</div>
+              <div class="game-tile-title">Svenskt Yatzy</div>
+            </div>
             <div class="game-tile-desc">Klassiskt protokoll med automatisk +50 bonus vid 63 p.</div>
           </button>
 
           ${customTiles}
 
           <button class="game-tile" style="border-style:dashed; justify-content:center; align-items:center; text-align:center;" onclick="window.App.openTemplateBuilder()">
-            <div class="game-tile-title">➕ Skapa eget spel</div>
+            <div class="game-icon-box" style="background:var(--accent-light); border-color:#f0d2a2; color:var(--accent);">${icons.plus}</div>
+            <div class="game-tile-title">Skapa eget spel</div>
             <div class="game-tile-desc">Bygg egen poängmall</div>
           </button>
         </div>
@@ -166,9 +192,8 @@
               <div class="muted" style="font-size:12px;">${App.formatDate(m.finishedAt || m.updatedAt)}</div>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn btn-secondary btn-sm" onclick="window.App.viewHistoryModal('${m.id}')">Visa</button>
-              <button class="btn btn-primary btn-sm" onclick="window.App.copyHistoryResult('${m.id}')">Kopiera</button>
-              <button class="btn btn-danger-soft btn-sm" onclick="window.App.deleteHistoryMatch('${m.id}')">✕</button>
+              <button class="btn btn-secondary btn-sm" onclick="window.App.viewHistoryModal('${m.id}')">Visa / Dela</button>
+              <button class="btn btn-danger-soft btn-icon-sq" style="min-width:36px; min-height:36px;" onclick="window.App.deleteHistoryMatch('${m.id}')" title="Ta bort">${App.icons.close}</button>
             </div>
           </div>
         </div>
@@ -181,7 +206,7 @@
       <div class="card">
         <div class="flex-between">
           <div>
-            <h3 style="margin:0; font-size:17px;">📋 ${App.esc(tpl.name)}</h3>
+            <h3 style="margin:0; font-size:17px;">${App.esc(tpl.name)}</h3>
             <div class="muted">
               ${tpl.mode === 'categories' ? `Kategorier (${tpl.categories.length} st): ${App.esc(tpl.categories.join(', '))}` : (tpl.maxRounds > 0 ? `Fast antal rundor: ${tpl.maxRounds}` : 'Obegränsat antal rundor')}
               • ${tpl.winCondition === 'lowest' ? 'Lägst poäng vinner' : 'Högst poäng vinner'}
@@ -197,7 +222,7 @@
 
     return `
       <div style="margin-bottom:12px;">
-        <button class="btn btn-primary btn-block" onclick="window.App.openTemplateBuilder()">➕ Skapa nytt eget spel</button>
+        <button class="btn btn-primary btn-block" onclick="window.App.openTemplateBuilder()">+ Skapa nytt eget spel</button>
       </div>
       ${list}
     `;

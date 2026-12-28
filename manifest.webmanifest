@@ -1,0 +1,17 @@
+{
+  "name": "Spelprotokoll – Spelbord & spelglädje",
+  "short_name": "Spelprotokoll",
+  "description": "Digitalt spelprotokoll för Plump, Flip7, Chicago, Yatzy och egna spel.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4efe6",
+  "theme_color": "#1b4d3e",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

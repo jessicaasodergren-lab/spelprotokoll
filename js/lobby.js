@@ -1,0 +1,322 @@
+(function (App) {
+  'use strict';
+
+  function renderLobbyPlayersCard() {
+    const players = App.state.lobbyPlayers;
+    const favs = App.state.favorites;
+    const esc = App.esc;
+
+    const favChips = favs.length ? favs.map((name, i) => {
+      const inMatch = players.includes(name);
+      return `
+        <div class="fav-chip ${inMatch ? 'active' : ''}">
+          <button class="fav-chip-btn" onclick="window.App.toggleFavInMatch(${i})" title="${inMatch ? 'Ta bort från matchen' : 'Lägg till i matchen'}">
+            ${inMatch ? '✓ ' : '+ '}${esc(name)}
+          </button>
+          <button class="fav-chip-del" onclick="window.App.editFavoriteModal(${i})" title="Ändra eller ta bort favorit">✎</button>
+        </div>
+      `;
+    }).join('') : `<span class="muted">Inga sparade snabbprofiler ännu.</span>`;
+
+    const playerRows = players.length ? players.map((p, idx) => `
+      <div class="player-item">
+        <div class="player-item-left">
+          <span class="player-order-badge">${idx + 1}</span>
+          <span class="player-name-text">${esc(p)}</span>
+        </div>
+        <div class="player-item-actions">
+          <button class="btn btn-secondary btn-xs" onclick="window.App.moveLobbyPlayer(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Flytta upp">↑</button>
+          <button class="btn btn-secondary btn-xs" onclick="window.App.moveLobbyPlayer(${idx}, 1)" ${idx === players.length - 1 ? 'disabled' : ''} title="Flytta ner">↓</button>
+          <button class="btn btn-danger-soft btn-xs" onclick="window.App.removeLobbyPlayer(${idx})" title="Ta bort">✕</button>
+        </div>
+      </div>
+    `).join('') : `<div class="empty-state">Lägg till minst 2 spelare (eller klicka på snabbprofilerna ovan) för att börja spela.</div>`;
+
+    return `
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">1. Spelare i matchen (${players.length})</h2>
+          ${players.length > 0 ? `<button class="btn btn-ghost btn-sm" onclick="window.App.clearLobbyPlayers()">Rensa</button>` : ''}
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <label class="field-label">Lägg till ny spelare</label>
+          <form class="input-row" onsubmit="window.App.addLobbyPlayerFromForm(event)">
+            <input type="text" id="newPlayerName" placeholder="T.ex. Anna..." maxlength="24" />
+            <button type="submit" class="btn btn-primary">Lägg till</button>
+          </form>
+          <label style="display:inline-flex; align-items:center; gap:6px; margin-top:7px; font-size:13px; color:var(--text-muted); cursor:pointer;">
+            <input type="checkbox" id="saveAsFavCheck" checked style="width:18px; height:18px; min-height:auto;" />
+            Spara även som snabbprofil/favorit
+          </label>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <label class="field-label">Snabbprofiler (klicka för att välja/ta bort)</label>
+          <div class="chip-wrap">${favChips}</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <label class="field-label">Turordning i matchen</label>
+        <div class="player-list">${playerRows}</div>
+      </div>
+    `;
+  }
+
+  function renderLobbyGameSelectCard() {
+    const count = App.state.lobbyPlayers.length;
+    const canStartMulti = count >= 2;
+    const canStartYatzy = count >= 1;
+    const plumpMax = count >= 2 ? App.getPlumpMaxCards(count) : '—';
+    const esc = App.esc;
+
+    const customTiles = App.state.customTemplates.map(tpl => `
+      <button class="game-tile" onclick="window.App.startCustomGame('${tpl.id}')" ${!canStartYatzy ? 'disabled' : ''}>
+        <div class="game-tile-title">📋 ${esc(tpl.name)}</div>
+        <div class="game-tile-desc">
+          ${tpl.mode === 'categories' ? `${tpl.categories.length} kategorier` : (tpl.maxRounds > 0 ? `${tpl.maxRounds} rundor` : 'Fria rundor')} •
+          ${tpl.winCondition === 'lowest' ? 'Lägst vinner' : 'Högst vinner'}
+        </div>
+      </button>
+    `).join('');
+
+    return `
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">2. Välj spel</h2>
+          <span class="badge ${canStartMulti ? 'badge-success' : 'badge-neutral'}">${count} spelare valda</span>
+        </div>
+        ${!canStartMulti ? `<div class="alert alert-accent">Plump och Flip7 kräver minst 2 spelare. Yatzy kan spelas från 1 spelare.</div>` : ''}
+
+        <div class="game-grid">
+          <button class="game-tile" onclick="window.App.openStartPlumpModal()" ${!canStartMulti ? 'disabled' : ''}>
+            <div class="game-tile-title">🃏 Plump</div>
+            <div class="game-tile-desc">Strikt bud- & stickvalidering. Max ${plumpMax} kort.</div>
+          </button>
+
+          <button class="game-tile" onclick="window.App.openStartFlip7Modal()" ${!canStartMulti ? 'disabled' : ''}>
+            <div class="game-tile-title">7️⃣ Flip7</div>
+            <div class="game-tile-desc">Snabb poängräkning med Tjock (0) & Flip 7 (+15). Först till 200 p.</div>
+          </button>
+
+          <button class="game-tile" onclick="window.App.startYatzyGame()" ${!canStartYatzy ? 'disabled' : ''}>
+            <div class="game-tile-title">🎲 Svenskt Yatzy</div>
+            <div class="game-tile-desc">Klassiskt protokoll med automatisk +50 bonus vid 63 p.</div>
+          </button>
+
+          ${customTiles}
+
+          <button class="game-tile" style="border-style:dashed; justify-content:center; align-items:center; text-align:center;" onclick="window.App.openTemplateBuilder()">
+            <div class="game-tile-title">➕ Skapa eget spel</div>
+            <div class="game-tile-desc">Bygg egen poängmall</div>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderOngoingTab() {
+    if (App.state.ongoingMatches.length === 0) {
+      return `<div class="card"><div class="empty-state">Inga pågående matcher just nu. Starta ett nytt spel under fliken "Nytt spel"!</div></div>`;
+    }
+    return App.state.ongoingMatches.map(m => `
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:8px;">
+          <div>
+            <h3 style="margin:0; font-size:17px;">${App.esc(m.title)}</h3>
+            <div class="muted">${App.esc(m.players.join(', '))}</div>
+            <div class="muted" style="font-size:12px;">Uppdaterad: ${App.formatDate(m.updatedAt || m.createdAt)}</div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-primary btn-sm" onclick="window.App.resumeMatch('${m.id}')">Fortsätt</button>
+            <button class="btn btn-danger-soft btn-sm" onclick="window.App.deleteOngoingMatch('${m.id}')">Radera</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderHistoryTab() {
+    if (App.state.history.length === 0) {
+      return `<div class="card"><div class="empty-state">Ingen spelhistorik ännu. Avslutade matcher sparas här automatiskt.</div></div>`;
+    }
+    return App.state.history.map(m => {
+      let winnerText = '';
+      if (m.type === 'plump') winnerText = App.getPlumpStandings(m).ranked[0]?.name + ' vann (' + App.getPlumpStandings(m).ranked[0]?.score + ' p)';
+      else if (m.type === 'flip7') winnerText = App.getFlip7Standings(m).ranked[0]?.name + ' vann (' + App.getFlip7Standings(m).ranked[0]?.score + ' p)';
+      else if (m.type === 'yatzy') winnerText = App.getYatzyStandings(m).ranked[0]?.name + ' vann (' + App.getYatzyStandings(m).ranked[0]?.score + ' p)';
+      else if (m.type === 'custom') winnerText = App.getCustomStandings(m).ranked[0]?.name + ' vann (' + App.getCustomStandings(m).ranked[0]?.score + ' p)';
+
+      return `
+        <div class="card">
+          <div class="flex-between">
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong style="font-size:17px;">${App.esc(m.title)}</strong>
+                <span class="badge badge-success">🏆 ${App.esc(winnerText)}</span>
+              </div>
+              <div class="muted" style="margin-top:4px;">Spelare: ${App.esc(m.players.join(', '))}</div>
+              <div class="muted" style="font-size:12px;">${App.formatDate(m.finishedAt || m.updatedAt)}</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="window.App.viewHistoryModal('${m.id}')">Visa</button>
+              <button class="btn btn-primary btn-sm" onclick="window.App.copyHistoryResult('${m.id}')">Kopiera</button>
+              <button class="btn btn-danger-soft btn-sm" onclick="window.App.deleteHistoryMatch('${m.id}')">✕</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderTemplatesTab() {
+    const list = App.state.customTemplates.length ? App.state.customTemplates.map(tpl => `
+      <div class="card">
+        <div class="flex-between">
+          <div>
+            <h3 style="margin:0; font-size:17px;">📋 ${App.esc(tpl.name)}</h3>
+            <div class="muted">
+              ${tpl.mode === 'categories' ? `Kategorier (${tpl.categories.length} st): ${App.esc(tpl.categories.join(', '))}` : (tpl.maxRounds > 0 ? `Fast antal rundor: ${tpl.maxRounds}` : 'Obegränsat antal rundor')}
+              • ${tpl.winCondition === 'lowest' ? 'Lägst poäng vinner' : 'Högst poäng vinner'}
+            </div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-secondary btn-sm" onclick="window.App.openTemplateBuilder('${tpl.id}')">Redigera</button>
+            <button class="btn btn-danger-soft btn-sm" onclick="window.App.deleteTemplate('${tpl.id}')">Ta bort</button>
+          </div>
+        </div>
+      </div>
+    `).join('') : `<div class="card"><div class="empty-state">Du har inga egna spelmallar ännu. Skapa t.ex. 500, Golf, Uno eller Canasta!</div></div>`;
+
+    return `
+      <div style="margin-bottom:12px;">
+        <button class="btn btn-primary btn-block" onclick="window.App.openTemplateBuilder()">➕ Skapa nytt eget spel</button>
+      </div>
+      ${list}
+    `;
+  }
+
+  Object.assign(App, {
+    renderLobby() {
+      const tab = App.state.ui.lobbyTab || 'new';
+      const ongoingCount = App.state.ongoingMatches.length;
+      const historyCount = App.state.history.length;
+
+      let html = `
+        <div class="tabs">
+          <button class="tab-btn ${tab === 'new' ? 'active' : ''}" onclick="window.App.setLobbyTab('new')">Nytt spel</button>
+          <button class="tab-btn ${tab === 'ongoing' ? 'active' : ''}" onclick="window.App.setLobbyTab('ongoing')">Pågående ${ongoingCount ? `(${ongoingCount})` : ''}</button>
+          <button class="tab-btn ${tab === 'history' ? 'active' : ''}" onclick="window.App.setLobbyTab('history')">Historik ${historyCount ? `(${historyCount})` : ''}</button>
+          <button class="tab-btn ${tab === 'templates' ? 'active' : ''}" onclick="window.App.setLobbyTab('templates')">Egna spel</button>
+        </div>
+      `;
+
+      if (tab === 'new') {
+        if (ongoingCount > 0) {
+          const latest = App.state.ongoingMatches[0];
+          html += `
+            <div class="alert alert-accent flex-between">
+              <span>Pågående match: <strong>${App.esc(latest.title)}</strong> (${latest.players.length} spelare)</span>
+              <button class="btn btn-accent btn-sm" onclick="window.App.resumeMatch('${latest.id}')">Återuppta</button>
+            </div>
+          `;
+        }
+        html += renderLobbyPlayersCard();
+        html += renderLobbyGameSelectCard();
+      } else if (tab === 'ongoing') {
+        html += renderOngoingTab();
+      } else if (tab === 'history') {
+        html += renderHistoryTab();
+      } else if (tab === 'templates') {
+        html += renderTemplatesTab();
+      }
+
+      return html;
+    },
+
+    addLobbyPlayerFromForm(e) {
+      e.preventDefault();
+      const input = document.getElementById('newPlayerName');
+      const saveFav = document.getElementById('saveAsFavCheck')?.checked;
+      const name = input.value.trim();
+      if (!name) return;
+      if (App.state.lobbyPlayers.some(p => p.toLowerCase() === name.toLowerCase())) {
+        App.showToast('Spelaren finns redan i matchen.');
+        return;
+      }
+      App.state.lobbyPlayers.push(name);
+      if (saveFav && !App.state.favorites.some(f => f.toLowerCase() === name.toLowerCase())) {
+        App.state.favorites.push(name);
+      }
+      App.saveState();
+      App.render();
+    },
+
+    toggleFavInMatch(favIdx) {
+      const name = App.state.favorites[favIdx];
+      if (!name) return;
+      const idx = App.state.lobbyPlayers.indexOf(name);
+      if (idx >= 0) App.state.lobbyPlayers.splice(idx, 1);
+      else App.state.lobbyPlayers.push(name);
+      App.saveState();
+      App.render();
+    },
+
+    editFavoriteModal(favIdx) {
+      const name = App.state.favorites[favIdx];
+      App.openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Redigera snabbprofil</h3>
+          <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Stäng</button>
+        </div>
+        <label class="field-label">Namn</label>
+        <input type="text" id="editFavInput" value="${App.esc(name)}" maxlength="24" />
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <button class="btn btn-danger-soft" onclick="window.App.deleteFavorite(${favIdx})">Ta bort</button>
+          <button class="btn btn-primary" style="flex:1;" onclick="window.App.saveFavoriteEdit(${favIdx})">Spara ändring</button>
+        </div>
+      `);
+    },
+
+    saveFavoriteEdit(favIdx) {
+      const oldName = App.state.favorites[favIdx];
+      const newName = document.getElementById('editFavInput').value.trim();
+      if (!newName) return;
+      App.state.favorites[favIdx] = newName;
+      const lobbyIdx = App.state.lobbyPlayers.indexOf(oldName);
+      if (lobbyIdx >= 0) App.state.lobbyPlayers[lobbyIdx] = newName;
+      App.saveState();
+      App.closeModal();
+      App.render();
+    },
+
+    deleteFavorite(favIdx) {
+      App.state.favorites.splice(favIdx, 1);
+      App.saveState();
+      App.closeModal();
+      App.render();
+    },
+
+    moveLobbyPlayer(idx, dir) {
+      const target = idx + dir;
+      const arr = App.state.lobbyPlayers;
+      if (target < 0 || target >= arr.length) return;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      App.saveState();
+      App.render();
+    },
+
+    removeLobbyPlayer(idx) {
+      App.state.lobbyPlayers.splice(idx, 1);
+      App.saveState();
+      App.render();
+    },
+
+    clearLobbyPlayers() {
+      App.state.lobbyPlayers = [];
+      App.saveState();
+      App.render();
+    }
+  });
+})(window.App);

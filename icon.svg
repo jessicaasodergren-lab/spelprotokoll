@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#246350"/>
+      <stop offset="100%" stop-color="#13382c"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Skogsgrön bakgrund -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+
+  <!-- Mjuk skugga bakom blocket -->
+  <rect x="128" y="106" width="246" height="332" rx="34" fill="#0b221a" opacity="0.38"/>
+
+  <!-- Gräddvitt protokollkort -->
+  <rect x="114" y="90" width="246" height="332" rx="34" fill="#fffaf0"/>
+
+  <!-- Guldklämma upptill -->
+  <rect x="182" y="68" width="110" height="44" rx="14" fill="#e09a2b"/>
+
+  <!-- Tydliga gröna rader -->
+  <rect x="154" y="156" width="118" height="24" rx="12" fill="#1b4d3e"/>
+  <rect x="154" y="212" width="162" height="24" rx="12" fill="#1b4d3e"/>
+  <rect x="154" y="268" width="106" height="24" rx="12" fill="#1b4d3e"/>
+
+  <!-- Rött hjärta uppe i högra hörnet av kortet -->
+  <path d="M312 154 C304 142 288 145 288 160 C288 174 312 190 312 190 C312 190 336 174 336 160 C336 145 320 142 312 154 Z" fill="#c92a2a"/>
+
+  <!-- Stor tydlig guldpenna -->
+  <g transform="translate(332, 326) rotate(-42)">
+    <rect x="-25" y="-118" width="50" height="170" rx="12" fill="#e89c24" stroke="#13382c" stroke-width="14"/>
+    <rect x="-25" y="-118" width="50" height="38" rx="10" fill="#c77815" stroke="#13382c" stroke-width="14"/>
+    <polygon points="-23,52 23,52 0,104" fill="#fff3d6" stroke="#13382c" stroke-width="14" stroke-linejoin="round"/>
+    <polygon points="-9,84 9,84 0,104" fill="#13382c"/>
+  </g>
+</svg>

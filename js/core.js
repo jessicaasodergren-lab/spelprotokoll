@@ -7,7 +7,7 @@
 
   const App = (window.App = window.App || {});
 
-App.icons = {
+  App.icons = {
     info: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
     share: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
     edit: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
@@ -180,27 +180,50 @@ App.icons = {
     ta.select();
     try {
       document.execCommand('copy');
-      App.showToast('Resultat kopierat till urklipp!');
+      App.showToast('Kopierat till urklipp!');
     } catch (e) {
       App.openModal(`
         <div class="modal-header">
-          <h3 class="modal-title">Kopiera resultat</h3>
+          <h3 class="modal-title">Kopiera text</h3>
           <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Stäng</button>
         </div>
         <p class="muted">Markera och kopiera texten nedan:</p>
-        <textarea rows="10" readonly onclick="this.select()">${esc(text)}</textarea>
+        <textarea rows="8" readonly onclick="this.select()">${esc(text)}</textarea>
       `);
     }
     document.body.removeChild(ta);
   }
 
-  App.copyText = function (text) {
+  App.copyText = function (text, successMsg) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => {
-        App.showToast('Kopierat till urklipp!');
+        App.showToast(successMsg || 'Kopierat till urklipp!');
       }).catch(() => fallbackCopy(text));
     } else {
       fallbackCopy(text);
+    }
+  };
+
+  App.getAppUrl = function () {
+    return window.location.href.split('#')[0].split('?')[0];
+  };
+
+  App.copyAppLink = function () {
+    App.copyText(App.getAppUrl(), 'App-länken kopierad!');
+  };
+
+  App.shareAppLink = function () {
+    const url = App.getAppUrl();
+    if (navigator.share) {
+      navigator.share({
+        title: 'Spelprotokoll – Spelbord & spelglädje',
+        text: 'Här är appen vi använder för att föra spelprotokoll:',
+        url
+      }).catch((err) => {
+        if (err && err.name !== 'AbortError') App.copyAppLink();
+      });
+    } else {
+      App.copyAppLink();
     }
   };
 
@@ -271,7 +294,7 @@ App.icons = {
       headerTitle.textContent = 'Spelprotokoll';
       headerSub.textContent = 'Spelbord & spelglädje';
       headerActions.innerHTML = `
-        <button class="btn btn-header btn-header-icon" onclick="window.App.openInfoModal()" title="Om appen & lägg på hemskärmen" aria-label="Om appen">
+        <button class="btn btn-header btn-header-icon" onclick="window.App.openInfoModal()" title="Om appen, dela & lägg på hemskärmen" aria-label="Om appen">
           ${App.icons.info}
         </button>
         <button class="btn btn-header" onclick="window.App.openBackupModal()" title="Spara eller flytta din spelhistorik">
@@ -348,7 +371,7 @@ App.icons = {
     copyMatchResult(matchId) {
       const match = App.state.ongoingMatches.find(m => m.id === matchId) || App.state.history.find(m => m.id === matchId);
       if (!match) return;
-      App.copyText(App.buildResultText(match));
+      App.copyText(App.buildResultText(match), 'Resultat kopierat till urklipp!');
     },
 
     openShareResultModal(matchId) {
@@ -385,7 +408,7 @@ App.icons = {
     copyHistoryResult(matchId) {
       const match = App.state.history.find(m => m.id === matchId);
       if (!match) return;
-      App.copyText(App.buildResultText(match));
+      App.copyText(App.buildResultText(match), 'Resultat kopierat till urklipp!');
     },
 
     viewHistoryModal(matchId) {
@@ -393,10 +416,21 @@ App.icons = {
     },
 
     openInfoModal() {
+      const url = App.getAppUrl();
+      const canShare = !!navigator.share;
       App.openModal(`
         <div class="modal-header">
           <h3 class="modal-title">Om Spelprotokoll</h3>
           <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Stäng</button>
+        </div>
+
+        <div class="info-box" style="border-color:var(--primary); background:var(--primary-light);">
+          <h4>Dela appen med vänner</h4>
+          <p style="font-size:13px; word-break:break-all; margin-bottom:8px; color:var(--primary); font-weight:600;">${esc(url)}</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${canShare ? `<button class="btn btn-primary btn-sm" style="flex:1;" onclick="window.App.shareAppLink()">${App.icons.share} Dela appen</button>` : ''}
+            <button class="btn btn-secondary btn-sm" style="flex:1;" onclick="window.App.copyAppLink()">Kopiera länk</button>
+          </div>
         </div>
 
         <div class="info-box">
@@ -418,7 +452,7 @@ App.icons = {
           </ul>
         </div>
 
-        <button class="btn btn-primary btn-block" style="margin-top:6px;" onclick="window.App.openBackupModal()">
+        <button class="btn btn-secondary btn-block" style="margin-top:6px;" onclick="window.App.openBackupModal()">
           Säkerhetskopia (Backup / Flytta data)
         </button>
       `);

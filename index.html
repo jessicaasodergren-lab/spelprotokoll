@@ -1,0 +1,3123 @@
+```html
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Spelprotokoll – Plump, Flip7, Yatzy & Egna spel</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --surface: #ffffff;
+      --surface-alt: #faf7f2;
+      --border: #e1d8c8;
+      --border-strong: #c9bda7;
+      --text: #1b221e;
+      --text-muted: #616a64;
+      --primary: #1b4d3e;
+      --primary-hover: #143b2f;
+      --primary-light: #e5f0ec;
+      --accent: #c77815;
+      --accent-light: #fdf2e2;
+      --danger: #c53030;
+      --danger-light: #fdecec;
+      --success: #1d7a46;
+      --success-light: #e6f6ec;
+      --shadow-sm: 0 1px 3px rgba(27, 34, 30, 0.08);
+      --shadow-md: 0 4px 14px rgba(27, 34, 30, 0.1);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --radius-xs: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-suits {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 6px 9px;
+      border-radius: 10px;
+      font-size: 14px;
+      letter-spacing: 2px;
+      flex-shrink: 0;
+    }
+
+    .brand-suits .red {
+      color: #ff9f9f;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      opacity: 0.82;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Container */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 14px 12px 84px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Buttons */
+    button, .btn {
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 14px;
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      text-decoration: none;
+      user-select: none;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text);
+      border-color: transparent;
+    }
+
+    .btn-header {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      min-height: 38px;
+      padding: 6px 12px;
+      font-size: 14px;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-light);
+      color: var(--danger);
+      border-color: #f6c6c6;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 5px 10px;
+      font-size: 13px;
+      border-radius: var(--radius-xs);
+    }
+
+    .btn-xs {
+      min-height: 32px;
+      padding: 4px 8px;
+      font-size: 13px;
+      border-radius: 6px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Forms */
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: 16px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-xs);
+      background: #fff;
+      color: var(--text);
+      width: 100%;
+      min-height: 44px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(27, 77, 62, 0.15);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .input-row > input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    /* Pills & Chips */
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .fav-chip {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 4px 6px 4px 12px;
+      gap: 6px;
+      min-height: 40px;
+    }
+
+    .fav-chip.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .fav-chip-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      min-height: 30px;
+      font-size: 14px;
+      font-weight: 600;
+      color: inherit;
+    }
+
+    .fav-chip-del {
+      background: rgba(0, 0, 0, 0.06);
+      border: none;
+      width: 26px;
+      height: 26px;
+      min-height: 26px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Player list in lobby */
+    .player-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .player-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xs);
+    }
+
+    .player-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .player-order-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .player-name-text {
+      font-weight: 600;
+      font-size: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-item-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Game selector grid */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .game-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .game-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      padding: 14px;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      min-height: 92px;
+      justify-content: space-between;
+      gap: 6px;
+      color: var(--text);
+    }
+
+    .game-tile:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .game-tile-title {
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .game-tile-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* Badges & Alerts */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-primary { background: var(--primary-light); color: var(--primary); }
+    .badge-accent { background: var(--accent-light); color: var(--accent); }
+    .badge-danger { background: var(--danger-light); color: var(--danger); }
+    .badge-success { background: var(--success-light); color: var(--success); }
+    .badge-neutral { background: #ece8df; color: var(--text-muted); }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: var(--radius-xs);
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      border: 1px solid transparent;
+    }
+
+    .alert-danger {
+      background: var(--danger-light);
+      color: var(--danger);
+      border-color: #f4b8b8;
+    }
+
+    .alert-success {
+      background: var(--success-light);
+      color: var(--success);
+      border-color: #b7e4c7;
+    }
+
+    .alert-accent {
+      background: var(--accent-light);
+      color: #8f5207;
+      border-color: #f5d39f;
+    }
+
+    /* Live Leaderboard Strip */
+    .leaderboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+    }
+
+    .lb-card {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .lb-card.leader {
+      background: var(--accent-light);
+      border-color: var(--accent);
+    }
+
+    .lb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .lb-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lb-score {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--primary);
+    }
+
+    .lb-card.leader .lb-score {
+      color: #8f5207;
+    }
+
+    .lb-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 5px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-height: 40px;
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: var(--radius-xs);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Plump Bidding / Trick Controls */
+    .plump-player-box {
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .plump-player-box.last-bidder {
+      border-color: var(--accent);
+      background: #fffcf6;
+    }
+
+    .plump-player-box.has-error {
+      border-color: var(--danger);
+      background: #fff8f8;
+    }
+
+    .plump-player-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .quick-num-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .num-pill {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 10px;
+      border-radius: var(--radius-xs);
+      background: #fff;
+      border: 1.5px solid var(--border-strong);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .num-pill.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .num-pill.forbidden {
+      background: var(--danger-light);
+      border-color: #ef9a9a;
+      color: var(--danger);
+      text-decoration: line-through;
+      opacity: 0.75;
+      cursor: not-allowed;
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stepper-row input[type="number"] {
+      width: 82px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    /* Protocol Tables */
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+    }
+
+    table.proto-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.proto-table th,
+    table.proto-table td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid #f0ebe1;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    table.proto-table th:first-child,
+    table.proto-table td:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: #fff;
+      z-index: 2;
+      font-weight: 600;
+      border-right: 2px solid var(--border);
+    }
+
+    table.proto-table thead th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--text);
+      border-bottom: 2px solid var(--border-strong);
+    }
+
+    table.proto-table thead th:first-child {
+      background: var(--surface-alt);
+      z-index: 3;
+    }
+
+    table.proto-table tr.summary-row td {
+      background: var(--primary-light);
+      font-weight: 800;
+      color: var(--primary);
+      border-top: 2px solid var(--primary);
+    }
+
+    table.proto-table tr.summary-row td:first-child {
+      background: var(--primary-light);
+    }
+
+    table.proto-table tr.subsummary-row td {
+      background: #f7f3eb;
+      font-weight: 700;
+    }
+
+    table.proto-table tr.subsummary-row td:first-child {
+      background: #f7f3eb;
+    }
+
+    .cell-btn {
+      width: 100%;
+      min-height: 36px;
+      padding: 4px 6px;
+      background: transparent;
+      border: 1px dashed transparent;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cell-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .cell-btn.empty {
+      color: #a9a194;
+      font-weight: 500;
+      border-color: #e4ddd0;
+    }
+
+    .cell-btn.struck {
+      color: var(--danger);
+      text-decoration: line-through;
+      opacity: 0.75;
+    }
+
+    .plump-cell-ok {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .plump-cell-miss {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 22, 18, 0.55);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1b221e;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+
+    .flex-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 12px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-suits" aria-hidden="true">♠<span class="red">♥</span>♣<span class="red">♦</span></div>
+        <div style="min-width:0;">
+          <h1 class="brand-title" id="headerTitle">Spelprotokoll</h1>
+          <span class="brand-sub" id="headerSub">Plump • Flip7 • Yatzy • Egna spel</span>
+        </div>
+      </div>
+      <div class="header-actions" id="headerActions"></div>
+    </div>
+  </header>
+
+  <main class="container" id="app"></main>
+
+  <!-- Modal Container -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet" id="modalSheet"></div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'spelprotokoll_v1_state';
+
+      const YATZY_UPPER = [
+        { id: 'ettor', name: 'Ettor', face: 1, max: 5 },
+        { id: 'tvaor', name: 'Tvåor', face: 2, max: 10 },
+        { id: 'treor', name: 'Treor', face: 3, max: 15 },
+        { id: 'fyror', name: 'Fyror', face: 4, max: 20 },
+        { id: 'femmor', name: 'Femmor', face: 5, max: 25 },
+        { id: 'sexor', name: 'Sexor', face: 6, max: 30 }
+      ];
+
+      const YATZY_LOWER = [
+        { id: 'ett_par', name: 'Ett par', quick: [0, 2, 4, 6, 8, 10, 12], max: 12 },
+        { id: 'tva_par', name: 'Två par', quick: [0, 6, 8, 10, 12, 14, 16, 18, 20, 22], max: 22 },
+        { id: 'tretal', name: 'Tretal', quick: [0, 3, 6, 9, 12, 15, 18], max: 18 },
+        { id: 'fyrtal', name: 'Fyrtal', quick: [0, 4, 8, 12, 16, 20, 24], max: 24 },
+        { id: 'liten_stege', name: 'Liten stege (15)', quick: [0, 15], max: 15, fixed: 15 },
+        { id: 'stor_stege', name: 'Stor stege (20)', quick: [0, 20], max: 20, fixed: 20 },
+        { id: 'kak', name: 'Kåk', quick: [0, 7, 13, 17, 19, 21, 22, 24, 25, 28], max: 28 },
+        { id: 'chans', name: 'Chans', quick: [0, 10, 15, 18, 20, 22, 24, 25, 27, 30], max: 30 },
+        { id: 'yatzy', name: 'Yatzy (50)', quick: [0, 50], max: 50, fixed: 50 }
+      ];
+
+      const DEFAULT_FAVORITES = ['Jessica', 'Niklas', 'Inger', 'Mona', 'Uffe'];
+
+      function uid() {
+        return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatDate(ts) {
+        try {
+          return new Date(ts).toLocaleString('sv-SE', {
+            year: 'numeric', month: 'short', day: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+          });
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function defaultState() {
+        return {
+          favorites: [...DEFAULT_FAVORITES],
+          lobbyPlayers: [],
+          customTemplates: [],
+          ongoingMatches: [],
+          history: [],
+          activeMatchId: null,
+          ui: {
+            lobbyTab: 'new', // 'new' | 'ongoing' | 'history' | 'templates'
+            plumpView: 'play', // 'play' | 'table'
+            flip7View: 'play' // 'play' | 'table'
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const def = defaultState();
+          return {
+            favorites: Array.isArray(parsed.favorites) ? parsed.favorites : def.favorites,
+            lobbyPlayers: Array.isArray(parsed.lobbyPlayers) ? parsed.lobbyPlayers : [],
+            customTemplates: Array.isArray(parsed.customTemplates) ? parsed.customTemplates : [],
+            ongoingMatches: Array.isArray(parsed.ongoingMatches) ? parsed.ongoingMatches : [],
+            history: Array.isArray(parsed.history) ? parsed.history : [],
+            activeMatchId: parsed.activeMatchId || null,
+            ui: Object.assign({}, def.ui, parsed.ui || {})
+          };
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast('Kunde inte spara lokalt (localStorage fullt?)');
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function openModal(html) {
+        const backdrop = document.getElementById('modalBackdrop');
+        const sheet = document.getElementById('modalSheet');
+        sheet.innerHTML = html;
+        backdrop.classList.add('open');
+      }
+
+      function closeModal() {
+        document.getElementById('modalBackdrop').classList.remove('open');
+      }
+
+      document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modalBackdrop') closeModal();
+      });
+
+      function getActiveMatch() {
+        if (!state.activeMatchId) return null;
+        return state.ongoingMatches.find(m => m.id === state.activeMatchId) || null;
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast('Resultat kopierat till urklipp!');
+          }).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Resultat kopierat till urklipp!');
+        } catch (e) {
+          openModal(`
+            <div class="modal-header">
+              <h3 class="modal-title">Kopiera resultat</h3>
+              <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Stäng</button>
+            </div>
+            <p class="muted">Markera och kopiera texten nedan:</p>
+            <textarea rows="10" readonly onclick="this.select()">${esc(text)}</textarea>
+          `);
+        }
+        document.body.removeChild(ta);
+      }
+
+      // ================= PLUMP LOGIC =================
+      function generatePlumpRounds(numPlayers, maxOverride) {
+        const naturalMax = Math.floor(52 / numPlayers);
+        const maxCards = maxOverride ? Math.min(naturalMax, maxOverride) : naturalMax;
+        const seq = [];
+        for (let c = maxCards; c >= 2; c--) seq.push(c);
+        for (let i = 0; i < numPlayers; i++) seq.push(1);
+        for (let c = 2; c <= maxCards; c++) seq.push(c);
+        return seq;
+      }
+
+      function getPlumpStandings(match) {
+        const zeroPts = match.settings?.zeroBidPoints ?? 10;
+        const stats = match.players.map((name, idx) => ({
+          idx,
+          name,
+          score: 0,
+          plumps: 0,
+          hits: 0
+        }));
+
+        match.rounds.forEach(r => {
+          if (!r.completed) return;
+          match.players.forEach((_, idx) => {
+            const bid = r.bids[idx];
+            const trick = r.tricks[idx];
+            if (bid === trick) {
+              stats[idx].hits += 1;
+              stats[idx].score += (bid === 0 ? zeroPts : 10 + bid);
+            } else {
+              stats[idx].plumps += 1;
+            }
+          });
+        });
+
+        const sorted = [...stats].sort((a, b) => b.score - a.score || a.plumps - b.plumps);
+        let rank = 1;
+        sorted.forEach((s, i) => {
+          if (i > 0 && (s.score !== sorted[i - 1].score || s.plumps !== sorted[i - 1].plumps)) {
+            rank = i + 1;
+          }
+          s.rank = rank;
+        });
+        return { byPlayer: stats, ranked: sorted };
+      }
+
+      function createPlumpMatch(players, zeroBidPoints = 10) {
+        const roundCounts = generatePlumpRounds(players.length);
+        const match = {
+          id: uid(),
+          type: 'plump',
+          title: 'Plump',
+          players: [...players],
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          settings: {
+            zeroBidPoints: zeroBidPoints
+          },
+          roundSequence: roundCounts,
+          currentRoundIndex: 0,
+          rounds: roundCounts.map((cards, rIdx) => ({
+            cards,
+            dealerIdx: rIdx % players.length,
+            phase: 'bid', // 'bid' | 'trick'
+            bids: Array(players.length).fill(null),
+            tricks: Array(players.length).fill(null),
+            completed: false
+          }))
+        };
+        return match;
+      }
+
+      // ================= FLIP7 LOGIC =================
+      function createFlip7Match(players, targetScore = 200) {
+        return {
+          id: uid(),
+          type: 'flip7',
+          title: 'Flip7',
+          players: [...players],
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          settings: { targetScore },
+          rounds: [] // each: { scores: number[], flip7s: boolean[] }
+        };
+      }
+
+      function getFlip7Standings(match) {
+        const stats = match.players.map((name, idx) => ({
+          idx, name, score: 0, flip7Count: 0, bustCount: 0
+        }));
+        match.rounds.forEach(r => {
+          match.players.forEach((_, idx) => {
+            const val = Number(r.scores[idx]) || 0;
+            stats[idx].score += val;
+            if (r.flip7s && r.flip7s[idx]) stats[idx].flip7Count += 1;
+            if (val === 0) stats[idx].bustCount += 1;
+          });
+        });
+        const ranked = [...stats].sort((a, b) => b.score - a.score);
+        let rank = 1;
+        ranked.forEach((s, i) => {
+          if (i > 0 && s.score !== ranked[i - 1].score) rank = i + 1;
+          s.rank = rank;
+        });
+        return { byPlayer: stats, ranked };
+      }
+
+      // ================= YATZY LOGIC =================
+      function createYatzyMatch(players) {
+        const emptySheet = () => {
+          const obj = {};
+          YATZY_UPPER.forEach(c => obj[c.id] = null);
+          YATZY_LOWER.forEach(c => obj[c.id] = null);
+          return obj;
+        };
+        return {
+          id: uid(),
+          type: 'yatzy',
+          title: 'Svenskt Yatzy',
+          players: [...players],
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          sheets: players.map(() => emptySheet())
+        };
+      }
+
+      function calcYatzyPlayer(sheet) {
+        let upperSum = 0;
+        let parTargetFilled = 0;
+        let filledCount = 0;
+        YATZY_UPPER.forEach(c => {
+          const v = sheet[c.id];
+          if (v !== null && v !== undefined) {
+            upperSum += Number(v);
+            parTargetFilled += c.face * 3;
+            filledCount++;
+          }
+        });
+        const pace = upperSum - parTargetFilled;
+        const bonus = upperSum >= 63 ? 50 : 0;
+        const remainingToBonus = Math.max(0, 63 - upperSum);
+
+        let lowerSum = 0;
+        YATZY_LOWER.forEach(c => {
+          const v = sheet[c.id];
+          if (v !== null && v !== undefined) {
+            lowerSum += Number(v);
+            filledCount++;
+          }
+        });
+
+        return {
+          upperSum,
+          bonus,
+          pace,
+          remainingToBonus,
+          lowerSum,
+          total: upperSum + bonus + lowerSum,
+          filledCount,
+          allFilled: filledCount === (YATZY_UPPER.length + YATZY_LOWER.length)
+        };
+      }
+
+      function getYatzyStandings(match) {
+        const stats = match.players.map((name, idx) => {
+          const calc = calcYatzyPlayer(match.sheets[idx]);
+          return { idx, name, score: calc.total, ...calc };
+        });
+        const ranked = [...stats].sort((a, b) => b.score - a.score);
+        let rank = 1;
+        ranked.forEach((s, i) => {
+          if (i > 0 && s.score !== ranked[i - 1].score) rank = i + 1;
+          s.rank = rank;
+        });
+        return { byPlayer: stats, ranked };
+      }
+
+      // ================= CUSTOM GAME LOGIC =================
+      function createCustomMatch(players, template) {
+        const rows = template.mode === 'categories'
+          ? template.categories.map(label => ({ label, scores: Array(players.length).fill(null) }))
+          : [];
+        return {
+          id: uid(),
+          type: 'custom',
+          templateId: template.id,
+          title: template.name,
+          players: [...players],
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          settings: {
+            mode: template.mode, // 'rounds' | 'categories'
+            maxRounds: Number(template.maxRounds) || 0,
+            winCondition: template.winCondition || 'highest' // 'highest' | 'lowest'
+          },
+          rows
+        };
+      }
+
+      function getCustomStandings(match) {
+        const stats = match.players.map((name, idx) => ({ idx, name, score: 0 }));
+        match.rows.forEach(r => {
+          match.players.forEach((_, idx) => {
+            const v = r.scores[idx];
+            if (v !== null && v !== undefined && v !== '') {
+              stats[idx].score += Number(v) || 0;
+            }
+          });
+        });
+        const dir = match.settings.winCondition === 'lowest' ? 1 : -1;
+        const ranked = [...stats].sort((a, b) => (a.score - b.score) * dir);
+        let rank = 1;
+        ranked.forEach((s, i) => {
+          if (i > 0 && s.score !== ranked[i - 1].score) rank = i + 1;
+          s.rank = rank;
+        });
+        return { byPlayer: stats, ranked };
+      }
+
+      // ================= SUMMARY TEXT FOR SHARING =================
+      function buildResultText(match) {
+        let ranked = [];
+        let extra = '';
+        if (match.type === 'plump') {
+          ranked = getPlumpStandings(match).ranked;
+          const completed = match.rounds.filter(r => r.completed).length;
+          extra = `Rundor: ${completed}/${match.rounds.length}`;
+        } else if (match.type === 'flip7') {
+          ranked = getFlip7Standings(match).ranked;
+          extra = `Rundor: ${match.rounds.length} (Mål: ${match.settings.targetScore} p)`;
+        } else if (match.type === 'yatzy') {
+          ranked = getYatzyStandings(match).ranked;
+        } else if (match.type === 'custom') {
+          ranked = getCustomStandings(match).ranked;
+          extra = match.settings.winCondition === 'lowest' ? 'Lägst poäng vinner' : 'Högst poäng vinner';
+        }
+
+        const medals = ['🥇', '🥈', '🥉'];
+        const lines = [
+          `🏆 Resultat: ${match.title}`,
+          `📅 ${formatDate(match.finishedAt || match.updatedAt || match.createdAt)}`,
+          extra ? extra : null,
+          '---'
+        ].filter(Boolean);
+
+        ranked.forEach((p, idx) => {
+          const prefix = medals[p.rank - 1] || `${p.rank}.`;
+          if (match.type === 'plump') {
+            lines.push(`${prefix} ${p.name}: ${p.score} p (${p.plumps} plump)`);
+          } else if (match.type === 'yatzy') {
+            lines.push(`${prefix} ${p.name}: ${p.score} p (Bonus: ${p.bonus > 0 ? '+50' : '0'})`);
+          } else {
+            lines.push(`${prefix} ${p.name}: ${p.score} p`);
+          }
+        });
+
+        return lines.join('\n');
+      }
+
+      // ================= FINISH / ARCHIVE MATCH =================
+      function finishMatch(matchId) {
+        const idx = state.ongoingMatches.findIndex(m => m.id === matchId);
+        if (idx === -1) return;
+        const match = state.ongoingMatches[idx];
+        match.finishedAt = Date.now();
+        state.ongoingMatches.splice(idx, 1);
+        state.history.unshift(match);
+        state.activeMatchId = null;
+        state.ui.lobbyTab = 'history';
+        saveState();
+        showToast('Matchen avslutad och sparad i historiken!');
+        render();
+      }
+
+      // ================= RENDER ROUTER =================
+      function render() {
+        const active = getActiveMatch();
+        const headerTitle = document.getElementById('headerTitle');
+        const headerSub = document.getElementById('headerSub');
+        const headerActions = document.getElementById('headerActions');
+        const app = document.getElementById('app');
+
+        if (!active) {
+          headerTitle.textContent = 'Spelprotokoll';
+          headerSub.textContent = 'Plump • Flip7 • Yatzy • Egna spel';
+          headerActions.innerHTML = `
+            <button class="btn btn-header" onclick="window.App.openBackupModal()">Backup</button>
+          `;
+          app.innerHTML = renderLobby();
+        } else {
+          headerTitle.textContent = active.title;
+          headerSub.textContent = `${active.players.length} spelare: ${active.players.join(', ')}`;
+          headerActions.innerHTML = `
+            <button class="btn btn-header" onclick="window.App.copyMatchResult('${active.id}')">Kopiera</button>
+            <button class="btn btn-header" onclick="window.App.goToLobby()">Lobby</button>
+          `;
+
+          if (active.type === 'plump') app.innerHTML = renderPlumpGame(active);
+          else if (active.type === 'flip7') app.innerHTML = renderFlip7Game(active);
+          else if (active.type === 'yatzy') app.innerHTML = renderYatzyGame(active);
+          else if (active.type === 'custom') app.innerHTML = renderCustomGame(active);
+        }
+      }
+
+      // ================= LOBBY VIEW =================
+      function renderLobby() {
+        const tab = state.ui.lobbyTab || 'new';
+        const ongoingCount = state.ongoingMatches.length;
+        const historyCount = state.history.length;
+
+        let html = `
+          <div class="tabs">
+            <button class="tab-btn ${tab === 'new' ? 'active' : ''}" onclick="window.App.setLobbyTab('new')">Nytt spel</button>
+            <button class="tab-btn ${tab === 'ongoing' ? 'active' : ''}" onclick="window.App.setLobbyTab('ongoing')">Pågående ${ongoingCount ? `(${ongoingCount})` : ''}</button>
+            <button class="tab-btn ${tab === 'history' ? 'active' : ''}" onclick="window.App.setLobbyTab('history')">Historik ${historyCount ? `(${historyCount})` : ''}</button>
+            <button class="tab-btn ${tab === 'templates' ? 'active' : ''}" onclick="window.App.setLobbyTab('templates')">Egna spel</button>
+          </div>
+        `;
+
+        if (tab === 'new') {
+          if (ongoingCount > 0) {
+            const latest = state.ongoingMatches[0];
+            html += `
+              <div class="alert alert-accent flex-between">
+                <span>Pågående match: <strong>${esc(latest.title)}</strong> (${latest.players.length} spelare)</span>
+                <button class="btn btn-accent btn-sm" onclick="window.App.resumeMatch('${latest.id}')">Återuppta</button>
+              </div>
+            `;
+          }
+          html += renderLobbyPlayersCard();
+          html += renderLobbyGameSelectCard();
+        } else if (tab === 'ongoing') {
+          html += renderOngoingTab();
+        } else if (tab === 'history') {
+          html += renderHistoryTab();
+        } else if (tab === 'templates') {
+          html += renderTemplatesTab();
+        }
+
+        return html;
+      }
+
+      function renderLobbyPlayersCard() {
+        const players = state.lobbyPlayers;
+        const favs = state.favorites;
+
+        const favChips = favs.length ? favs.map((name, i) => {
+          const inMatch = players.includes(name);
+          return `
+            <div class="fav-chip ${inMatch ? 'active' : ''}">
+              <button class="fav-chip-btn" onclick="window.App.toggleFavInMatch(${i})" title="${inMatch ? 'Ta bort från matchen' : 'Lägg till i matchen'}">
+                ${inMatch ? '✓ ' : '+ '}${esc(name)}
+              </button>
+              <button class="fav-chip-del" onclick="window.App.editFavoriteModal(${i})" title="Ändra eller ta bort favorit">✎</button>
+            </div>
+          `;
+        }).join('') : `<span class="muted">Inga sparade snabbprofiler ännu.</span>`;
+
+        const playerRows = players.length ? players.map((p, idx) => `
+          <div class="player-item">
+            <div class="player-item-left">
+              <span class="player-order-badge">${idx + 1}</span>
+              <span class="player-name-text">${esc(p)}</span>
+            </div>
+            <div class="player-item-actions">
+              <button class="btn btn-secondary btn-xs" onclick="window.App.moveLobbyPlayer(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Flytta upp">↑</button>
+              <button class="btn btn-secondary btn-xs" onclick="window.App.moveLobbyPlayer(${idx}, 1)" ${idx === players.length - 1 ? 'disabled' : ''} title="Flytta ner">↓</button>
+              <button class="btn btn-danger-soft btn-xs" onclick="window.App.removeLobbyPlayer(${idx})" title="Ta bort">✕</button>
+            </div>
+          </div>
+        `).join('') : `<div class="empty-state">Lägg till minst 2 spelare (eller klicka på snabbprofilerna ovan) för att börja spela.</div>`;
+
+        return `
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">1. Spelare i matchen (${players.length})</h2>
+              ${players.length > 0 ? `<button class="btn btn-ghost btn-sm" onclick="window.App.clearLobbyPlayers()">Rensa</button>` : ''}
+            </div>
+
+            <div style="margin-bottom: 12px;">
+              <label class="field-label">Lägg till ny spelare</label>
+              <form class="input-row" onsubmit="window.App.addLobbyPlayerFromForm(event)">
+                <input type="text" id="newPlayerName" placeholder="T.ex. Anna..." maxlength="24" />
+                <button type="submit" class="btn btn-primary">Lägg till</button>
+              </form>
+              <label style="display:inline-flex; align-items:center; gap:6px; margin-top:7px; font-size:13px; color:var(--text-muted); cursor:pointer;">
+                <input type="checkbox" id="saveAsFavCheck" checked style="width:18px; height:18px; min-height:auto;" />
+                Spara även som snabbprofil/favorit
+              </label>
+            </div>
+
+            <div style="margin-bottom: 14px;">
+              <label class="field-label">Snabbprofiler (klicka för att välja/ta bort)</label>
+              <div class="chip-wrap">${favChips}</div>
+            </div>
+
+            <div class="divider"></div>
+
+            <label class="field-label">Turordning i matchen</label>
+            <div class="player-list">${playerRows}</div>
+          </div>
+        `;
+      }
+
+      function renderLobbyGameSelectCard() {
+        const count = state.lobbyPlayers.length;
+        const canStartMulti = count >= 2;
+        const canStartYatzy = count >= 1;
+
+        const customTiles = state.customTemplates.map(tpl => `
+          <button class="game-tile" onclick="window.App.startCustomGame('${tpl.id}')" ${!canStartYatzy ? 'disabled' : ''}>
+            <div class="game-tile-title">📋 ${esc(tpl.name)}</div>
+            <div class="game-tile-desc">
+              ${tpl.mode === 'categories' ? `${tpl.categories.length} kategorier` : (tpl.maxRounds > 0 ? `${tpl.maxRounds} rundor` : 'Fria rundor')} •
+              ${tpl.winCondition === 'lowest' ? 'Lägst vinner' : 'Högst vinner'}
+            </div>
+          </button>
+        `).join('');
+
+        return `
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">2. Välj spel</h2>
+              <span class="badge ${canStartMulti ? 'badge-success' : 'badge-neutral'}">${count} spelare valda</span>
+            </div>
+            ${!canStartMulti ? `<div class="alert alert-accent">Plump och Flip7 kräver minst 2 spelare. Yatzy kan spelas från 1 spelare.</div>` : ''}
+
+            <div class="game-grid">
+              <button class="game-tile" onclick="window.App.openStartPlumpModal()" ${!canStartMulti ? 'disabled' : ''}>
+                <div class="game-tile-title">🃏 Plump</div>
+                <div class="game-tile-desc">Strikt bud- & stickvalidering. Max ${count >= 2 ? Math.floor(52 / count) : '—'} kort.</div>
+              </button>
+
+              <button class="game-tile" onclick="window.App.openStartFlip7Modal()" ${!canStartMulti ? 'disabled' : ''}>
+                <div class="game-tile-title">7️⃣ Flip7</div>
+                <div class="game-tile-desc">Snabb poängräkning med Tjock (0) & Flip 7 (+15). Först till 200 p.</div>
+              </button>
+
+              <button class="game-tile" onclick="window.App.startYatzyGame()" ${!canStartYatzy ? 'disabled' : ''}>
+                <div class="game-tile-title">🎲 Svenskt Yatzy</div>
+                <div class="game-tile-desc">Klassiskt protokoll med automatisk +50 bonus vid 63 p.</div>
+              </button>
+
+              ${customTiles}
+
+              <button class="game-tile" style="border-style:dashed; justify-content:center; align-items:center; text-align:center;" onclick="window.App.openTemplateBuilder()">
+                <div class="game-tile-title">➕ Skapa eget spel</div>
+                <div class="game-tile-desc">Bygg egen poängmall</div>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderOngoingTab() {
+        if (state.ongoingMatches.length === 0) {
+          return `<div class="card"><div class="empty-state">Inga pågående matcher just nu. Starta ett nytt spel under fliken "Nytt spel"!</div></div>`;
+        }
+        return state.ongoingMatches.map(m => `
+          <div class="card">
+            <div class="flex-between" style="margin-bottom:8px;">
+              <div>
+                <h3 style="margin:0; font-size:17px;">${esc(m.title)}</h3>
+                <div class="muted">${esc(m.players.join(', '))}</div>
+                <div class="muted" style="font-size:12px;">Uppdaterad: ${formatDate(m.updatedAt || m.createdAt)}</div>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-primary btn-sm" onclick="window.App.resumeMatch('${m.id}')">Fortsätt</button>
+                <button class="btn btn-danger-soft btn-sm" onclick="window.App.deleteOngoingMatch('${m.id}')">Radera</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderHistoryTab() {
+        if (state.history.length === 0) {
+          return `<div class="card"><div class="empty-state">Ingen spelhistorik ännu. Avslutade matcher sparas här automatiskt.</div></div>`;
+        }
+        return state.history.map(m => {
+          let winnerText = '';
+          if (m.type === 'plump') winnerText = getPlumpStandings(m).ranked[0]?.name + ' vann (' + getPlumpStandings(m).ranked[0]?.score + ' p)';
+          else if (m.type === 'flip7') winnerText = getFlip7Standings(m).ranked[0]?.name + ' vann (' + getFlip7Standings(m).ranked[0]?.score + ' p)';
+          else if (m.type === 'yatzy') winnerText = getYatzyStandings(m).ranked[0]?.name + ' vann (' + getYatzyStandings(m).ranked[0]?.score + ' p)';
+          else if (m.type === 'custom') winnerText = getCustomStandings(m).ranked[0]?.name + ' vann (' + getCustomStandings(m).ranked[0]?.score + ' p)';
+
+          return `
+            <div class="card">
+              <div class="flex-between">
+                <div>
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <strong style="font-size:17px;">${esc(m.title)}</strong>
+                    <span class="badge badge-success">🏆 ${esc(winnerText)}</span>
+                  </div>
+                  <div class="muted" style="margin-top:4px;">Spelare: ${esc(m.players.join(', '))}</div>
+                  <div class="muted" style="font-size:12px;">${formatDate(m.finishedAt || m.updatedAt)}</div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="btn btn-secondary btn-sm" onclick="window.App.viewHistoryModal('${m.id}')">Visa</button>
+                  <button class="btn btn-primary btn-sm" onclick="window.App.copyHistoryResult('${m.id}')">Kopiera</button>
+                  <button class="btn btn-danger-soft btn-sm" onclick="window.App.deleteHistoryMatch('${m.id}')">✕</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderTemplatesTab() {
+        const list = state.customTemplates.length ? state.customTemplates.map(tpl => `
+          <div class="card">
+            <div class="flex-between">
+              <div>
+                <h3 style="margin:0; font-size:17px;">📋 ${esc(tpl.name)}</h3>
+                <div class="muted">
+                  ${tpl.mode === 'categories' ? `Kategorier (${tpl.categories.length} st): ${esc(tpl.categories.join(', '))}` : (tpl.maxRounds > 0 ? `Fast antal rundor: ${tpl.maxRounds}` : 'Obegränsat antal rundor')}
+                  • ${tpl.winCondition === 'lowest' ? 'Lägst poäng vinner' : 'Högst poäng vinner'}
+                </div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-secondary btn-sm" onclick="window.App.openTemplateBuilder('${tpl.id}')">Redigera</button>
+                <button class="btn btn-danger-soft btn-sm" onclick="window.App.deleteTemplate('${tpl.id}')">Ta bort</button>
+              </div>
+            </div>
+          </div>
+        `).join('') : `<div class="card"><div class="empty-state">Du har inga egna spelmallar ännu. Skapa t.ex. 500, Golf, Uno eller Canasta!</div></div>`;
+
+        return `
+          <div style="margin-bottom:12px;">
+            <button class="btn btn-primary btn-block" onclick="window.App.openTemplateBuilder()">➕ Skapa nytt eget spel</button>
+          </div>
+          ${list}
+        `;
+      }
+
+      // ================= PLUMP VIEW =================
+      function renderPlumpGame(match) {
+        const standings = getPlumpStandings(match);
+        const view = state.ui.plumpView || 'play';
+        const completedCount = match.rounds.filter(r => r.completed).length;
+        const allFinished = completedCount === match.rounds.length;
+
+        let html = `
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">🏆 Live-topplista</h2>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span class="badge badge-primary">Runda ${Math.min(match.currentRoundIndex + 1, match.rounds.length)}/${match.rounds.length}</span>
+                <button class="btn btn-secondary btn-xs" onclick="window.App.openPlumpSettingsModal('${match.id}')">⚙ Regler</button>
+              </div>
+            </div>
+            <div class="leaderboard-grid">
+              ${standings.ranked.map(p => `
+                <div class="lb-card ${p.rank === 1 && completedCount > 0 ? 'leader' : ''}">
+                  <div class="lb-top">
+                    <span class="lb-name">${p.rank}. ${esc(p.name)}</span>
+                    ${p.rank === 1 && completedCount > 0 ? '<span>👑</span>' : ''}
+                  </div>
+                  <div class="lb-score num">${p.score} p</div>
+                  <div class="lb-meta">${p.plumps} plump • ${p.hits} träff</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="tabs">
+            <button class="tab-btn ${view === 'play' ? 'active' : ''}" onclick="window.App.setPlumpView('play')">Spela runda</button>
+            <button class="tab-btn ${view === 'table' ? 'active' : ''}" onclick="window.App.setPlumpView('table')">Protokoll (${completedCount}/${match.rounds.length})</button>
+          </div>
+        `;
+
+        if (view === 'play') {
+          if (allFinished) {
+            html += renderPlumpFinishedCard(match, standings);
+          } else {
+            html += renderPlumpActiveRound(match);
+          }
+        } else {
+          html += renderPlumpProtocolTable(match, standings);
+        }
+
+        return html;
+      }
+
+      function renderPlumpFinishedCard(match, standings) {
+        const winner = standings.ranked[0];
+        return `
+          <div class="card">
+            <div class="alert alert-success">
+              🎉 Alla ${match.rounds.length} rundor är klara! <strong>${esc(winner.name)}</strong> leder med <strong>${winner.score} poäng</strong>!
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <button class="btn btn-primary btn-block" onclick="window.App.copyMatchResult('${match.id}')">📋 Kopiera slutresultat</button>
+              <button class="btn btn-success btn-block" onclick="window.App.finishMatch('${match.id}')">✓ Avsluta & spara i historik</button>
+              <button class="btn btn-secondary btn-block" onclick="window.App.setPlumpView('table')">Visa hela protokollet</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderPlumpActiveRound(match) {
+        const rIdx = match.currentRoundIndex;
+        const round = match.rounds[rIdx];
+        const cards = round.cards;
+        const n = match.players.length;
+
+        // Bidding order: starts after dealer, ends with dealer
+        const order = [];
+        for (let i = 1; i <= n; i++) {
+          order.push((round.dealerIdx + i) % n);
+        }
+
+        const isBidPhase = round.phase === 'bid';
+
+        if (isBidPhase) {
+          const filledBids = round.bids.filter(b => b !== null && b !== undefined && !isNaN(b));
+          const bidSum = filledBids.reduce((acc, v) => acc + Number(v), 0);
+          const missingIndices = order.filter(pIdx => round.bids[pIdx] === null || round.bids[pIdx] === undefined);
+
+          // Determine forbidden bid when exactly 1 player has not bid yet
+          let onlyMissingIdx = missingIndices.length === 1 ? missingIndices[0] : null;
+          let forbiddenForOnlyMissing = null;
+          if (onlyMissingIdx !== null) {
+            const diff = cards - bidSum;
+            if (diff >= 0 && diff <= cards) {
+              forbiddenForOnlyMissing = diff;
+            }
+          }
+
+          const allBidsEntered = missingIndices.length === 0;
+          const invalidTotalBid = allBidsEntered && bidSum === cards;
+
+          return `
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Runda ${rIdx + 1}: ${cards} ${cards === 1 ? 'kort' : 'kort'}</h3>
+                  <span class="muted">Fas 1 av 2: <strong>Budgivning</strong> • Giv: <strong>${esc(match.players[round.dealerIdx])}</strong> (bjuder sist)</span>
+                </div>
+                <span class="badge ${invalidTotalBid ? 'badge-danger' : 'badge-accent'} num">Budsumma: ${bidSum} / ${cards}</span>
+              </div>
+
+              <div class="alert alert-accent" style="font-weight:500;">
+                <strong>Budregel:</strong> Summan av alla bud får <strong>aldrig</strong> bli exakt <strong>${cards}</strong>.
+                ${onlyMissingIdx !== null && forbiddenForOnlyMissing !== null ? `<br>För <strong>${esc(match.players[onlyMissingIdx])}</strong> är budet <strong>${forbiddenForOnlyMissing}</strong> förbjudet!` : ''}
+              </div>
+
+              ${invalidTotalBid ? `
+                <div class="alert alert-danger">
+                  ❌ Ogiltig budsumma! Summan av buden är exakt ${cards}. Ändra minst ett bud så att summan inte blir ${cards}.
+                </div>
+              ` : ''}
+
+              ${order.map((pIdx, pos) => {
+                const pName = match.players[pIdx];
+                const isLast = pos === n - 1;
+                const currentBid = round.bids[pIdx];
+
+                // Compute forbidden for this player if everyone else has bid
+                const otherFilled = order.filter(id => id !== pIdx).every(id => round.bids[id] !== null && round.bids[id] !== undefined);
+                let forbiddenVal = null;
+                if (otherFilled) {
+                  const otherSum = order.filter(id => id !== pIdx).reduce((s, id) => s + Number(round.bids[id]), 0);
+                  const cand = cards - otherSum;
+                  if (cand >= 0 && cand <= cards) forbiddenVal = cand;
+                }
+
+                let controlsHtml = '';
+                if (cards <= 13) {
+                  controlsHtml = `<div class="quick-num-grid">` +
+                    Array.from({ length: cards + 1 }, (_, v) => {
+                      const isForb = forbiddenVal === v;
+                      const isSel = currentBid === v;
+                      return `
+                        <button class="num-pill ${isSel ? 'selected' : ''} ${isForb ? 'forbidden' : ''}"
+                          ${isForb ? 'disabled title="Förbjudet bud"' : ''}
+                          onclick="window.App.setPlumpBid(${pIdx}, ${v})">
+                          ${v}
+                        </button>
+                      `;
+                    }).join('') +
+                  `</div>`;
+                } else {
+                  controlsHtml = `
+                    <div class="stepper-row">
+                      <button class="btn btn-secondary" onclick="window.App.stepPlumpBid(${pIdx}, -1)">−</button>
+                      <input type="number" min="0" max="${cards}" value="${currentBid === null ? '' : currentBid}" placeholder="–"
+                        onchange="window.App.inputPlumpBid(${pIdx}, this.value)" />
+                      <button class="btn btn-secondary" onclick="window.App.stepPlumpBid(${pIdx}, 1)">+</button>
+                      ${forbiddenVal !== null ? `<span class="badge badge-danger">Förbjudet: ${forbiddenVal}</span>` : ''}
+                    </div>
+                  `;
+                }
+
+                return `
+                  <div class="plump-player-box ${isLast ? 'last-bidder' : ''}">
+                    <div class="plump-player-head">
+                      <div>
+                        <strong>${esc(pName)}</strong>
+                        ${isLast ? `<span class="badge badge-accent" style="margin-left:6px;">Giv (bjuder sist)</span>` : ''}
+                      </div>
+                      <span class="badge ${currentBid !== null ? 'badge-primary' : 'badge-neutral'} num">
+                        Bud: ${currentBid !== null ? currentBid : '—'}
+                      </span>
+                    </div>
+                    ${forbiddenVal !== null && cards <= 13 ? `<div style="font-size:12px; color:var(--danger); font-weight:700; margin-bottom:6px;">⚠ Bud ${forbiddenVal} är blockerat för ${esc(pName)}</div>` : ''}
+                    ${controlsHtml}
+                  </div>
+                `;
+              }).join('')}
+
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+                ${rIdx > 0 ? `<button class="btn btn-secondary" onclick="window.App.undoLastPlumpRound()">← Ändra föregående runda</button>` : ''}
+                <button class="btn btn-primary" style="flex:1;"
+                  ${!allBidsEntered || invalidTotalBid ? 'disabled' : ''}
+                  onclick="window.App.lockPlumpBids()">
+                  Lås bud & gå till Stick →
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          // STICK PHASE
+          const tricks = round.tricks;
+          let playerError = null;
+          let enteredCount = 0;
+          let trickSum = 0;
+
+          order.forEach(pIdx => {
+            const t = tricks[pIdx];
+            if (t !== null && t !== undefined && t !== '') {
+              const numT = Number(t);
+              enteredCount++;
+              trickSum += numT;
+              if (isNaN(numT) || !Number.isInteger(numT) || numT < 0 || numT > cards) {
+                playerError = `${match.players[pIdx]} har ett ogiltigt antal stick (${t}). Max är ${cards} i denna runda.`;
+              }
+            }
+          });
+
+          const allEntered = enteredCount === n;
+          let sumError = null;
+          if (!playerError) {
+            if (trickSum > cards) {
+              sumError = `För många stick! Totala summan (${trickSum}) överstiger antalet kort i rundan (${cards}).`;
+            } else if (allEntered && trickSum !== cards) {
+              sumError = `Sticksumman stämmer inte! Inmatade stick summerar till ${trickSum}, men måste vara exakt ${cards}.`;
+            }
+          }
+
+          const canFinishRound = !playerError && !sumError && allEntered && trickSum === cards;
+
+          return `
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Runda ${rIdx + 1}: ${cards} ${cards === 1 ? 'kort' : 'kort'}</h3>
+                  <span class="muted">Fas 2 av 2: <strong>Registrera stick</strong></span>
+                </div>
+                <span class="badge ${trickSum === cards && allEntered ? 'badge-success' : (trickSum > cards ? 'badge-danger' : 'badge-neutral')} num">
+                  Stick: ${trickSum} / ${cards}
+                </span>
+              </div>
+
+              ${playerError ? `<div class="alert alert-danger">❌ ${esc(playerError)}</div>` : ''}
+              ${sumError ? `<div class="alert alert-danger">❌ ${esc(sumError)}</div>` : ''}
+
+              ${order.map(pIdx => {
+                const pName = match.players[pIdx];
+                const bid = round.bids[pIdx];
+                const trick = round.tricks[pIdx];
+                const invalidThis = trick !== null && (isNaN(trick) || trick < 0 || trick > cards);
+                const hit = trick !== null && !invalidThis && Number(trick) === Number(bid);
+
+                return `
+                  <div class="plump-player-box ${invalidThis ? 'has-error' : ''}">
+                    <div class="plump-player-head">
+                      <div>
+                        <strong>${esc(pName)}</strong>
+                        <span class="badge badge-primary" style="margin-left:6px;">Bud: ${bid}</span>
+                      </div>
+                      <div>
+                        ${trick !== null && !invalidThis ? (
+                          hit
+                            ? `<span class="badge badge-success">✓ Klarade (+${bid === 0 ? (match.settings.zeroBidPoints ?? 10) : 10 + bid} p)</span>`
+                            : `<span class="badge badge-danger">✕ Plump (0 p)</span>`
+                        ) : `<span class="badge badge-neutral">Stick: —</span>`}
+                      </div>
+                    </div>
+
+                    ${cards <= 10 ? `
+                      <div class="quick-num-grid" style="margin-bottom:8px;">
+                        ${Array.from({ length: cards + 1 }, (_, v) => `
+                          <button class="num-pill ${trick === v ? 'selected' : ''}"
+                            onclick="window.App.setPlumpTrick(${pIdx}, ${v})">
+                            ${v}
+                          </button>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+
+                    <div class="stepper-row">
+                      <button class="btn btn-secondary btn-sm" onclick="window.App.stepPlumpTrick(${pIdx}, -1)">−</button>
+                      <input type="number" min="0" max="${cards}" value="${trick === null ? '' : trick}" placeholder="Stick"
+                        oninput="window.App.inputPlumpTrick(${pIdx}, this.value)" />
+                      <button class="btn btn-secondary btn-sm" onclick="window.App.stepPlumpTrick(${pIdx}, 1)">+</button>
+                      <button class="btn btn-secondary btn-sm" onclick="window.App.setPlumpTrick(${pIdx}, ${bid})">Samma som bud (${bid})</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+                <button class="btn btn-secondary" onclick="window.App.backToPlumpBids()">← Ändra bud</button>
+                <button class="btn btn-success" style="flex:1;"
+                  ${!canFinishRound ? 'disabled' : ''}
+                  onclick="window.App.finishPlumpRound()">
+                  ✓ Godkänn & avsluta runda
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      function renderPlumpProtocolTable(match, standings) {
+        const zeroPts = match.settings?.zeroBidPoints ?? 10;
+        const rowsHtml = match.rounds.map((r, rIdx) => {
+          const isCurrent = rIdx === match.currentRoundIndex && !r.completed;
+          const cells = match.players.map((_, pIdx) => {
+            if (!r.completed) {
+              return `<td class="muted">${isCurrent && r.bids[pIdx] !== null ? `Bud ${r.bids[pIdx]}` : '—'}</td>`;
+            }
+            const bid = r.bids[pIdx];
+            const trick = r.tricks[pIdx];
+            const hit = bid === trick;
+            const pts = hit ? (bid === 0 ? zeroPts : 10 + bid) : 0;
+            return `
+              <td class="${hit ? 'plump-cell-ok' : 'plump-cell-miss'}" title="Bud ${bid}, Stick ${trick}">
+                ${bid}/${trick} <span style="font-size:11px; opacity:0.85;">(${hit ? '+' + pts : 'P'})</span>
+              </td>
+            `;
+          }).join('');
+
+          return `
+            <tr style="${isCurrent ? 'background:#fff9eb;' : ''}">
+              <td>
+                R${rIdx + 1}: <strong>${r.cards}k</strong>
+                <span class="muted" style="font-size:11px;">(${esc(match.players[r.dealerIdx].slice(0, 3))})</span>
+              </td>
+              ${cells}
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Protokoll (Bud/Stick)</h3>
+              <button class="btn btn-danger-soft btn-xs" onclick="window.App.confirmFinishEarly('${match.id}')">Avsluta match</button>
+            </div>
+            <div class="table-scroll">
+              <table class="proto-table">
+                <thead>
+                  <tr>
+                    <th>Runda</th>
+                    ${match.players.map(p => `<th>${esc(p)}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHtml}
+                  <tr class="summary-row">
+                    <td>Totalt</td>
+                    ${standings.byPlayer.map(p => `<td>${p.score} p</td>`).join('')}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      // ================= FLIP7 VIEW =================
+      function renderFlip7Game(match) {
+        const standings = getFlip7Standings(match);
+        const target = Number(match.settings.targetScore) || 200;
+        const leader = standings.ranked[0];
+        const targetReached = leader && leader.score >= target;
+        const view = state.ui.flip7View || 'play';
+
+        let html = `
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">🏆 Ställning (Mål: ${target} p)</h2>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-secondary btn-xs" onclick="window.App.openFlip7TargetModal('${match.id}')">Ändra mål</button>
+                <button class="btn btn-danger-soft btn-xs" onclick="window.App.confirmFinishEarly('${match.id}')">Avsluta</button>
+              </div>
+            </div>
+
+            ${targetReached ? `
+              <div class="alert alert-success flex-between">
+                <span>🎉 <strong>${esc(leader.name)}</strong> har nått målpoängen (${leader.score} p)!</span>
+                <button class="btn btn-success btn-sm" onclick="window.App.finishMatch('${match.id}')">Avsluta & spara</button>
+              </div>
+            ` : ''}
+
+            <div class="leaderboard-grid">
+              ${standings.ranked.map(p => `
+                <div class="lb-card ${p.rank === 1 && match.rounds.length > 0 ? 'leader' : ''}">
+                  <div class="lb-top">
+                    <span class="lb-name">${p.rank}. ${esc(p.name)}</span>
+                    ${p.rank === 1 && match.rounds.length > 0 ? '<span>👑</span>' : ''}
+                  </div>
+                  <div class="lb-score num">${p.score} p</div>
+                  <div class="lb-meta">Kvar: ${Math.max(0, target - p.score)} p • Flip7: ${p.flip7Count}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="tabs">
+            <button class="tab-btn ${view === 'play' ? 'active' : ''}" onclick="window.App.setFlip7View('play')">Ny runda</button>
+            <button class="tab-btn ${view === 'table' ? 'active' : ''}" onclick="window.App.setFlip7View('table')">Alla rundor (${match.rounds.length})</button>
+          </div>
+        `;
+
+        if (view === 'play') {
+          html += renderFlip7NewRoundForm(match);
+        } else {
+          html += renderFlip7Table(match, standings);
+        }
+
+        return html;
+      }
+
+      // Temporary Flip7 draft state in memory
+      let flip7Draft = { matchId: null, scores: [], flip7s: [] };
+      function ensureFlip7Draft(match) {
+        if (flip7Draft.matchId !== match.id || flip7Draft.scores.length !== match.players.length) {
+          flip7Draft = {
+            matchId: match.id,
+            scores: Array(match.players.length).fill(0),
+            flip7s: Array(match.players.length).fill(false)
+          };
+        }
+      }
+
+      function renderFlip7NewRoundForm(match) {
+        ensureFlip7Draft(match);
+        return `
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Runda ${match.rounds.length + 1}</h3>
+              <span class="muted">Ange poäng per spelare</span>
+            </div>
+
+            ${match.players.map((pName, idx) => {
+              const sc = flip7Draft.scores[idx];
+              const isF7 = flip7Draft.flip7s[idx];
+              return `
+                <div class="plump-player-box">
+                  <div class="plump-player-head">
+                    <strong>${esc(pName)}</strong>
+                    <div style="display:flex; gap:6px; align-items:center;">
+                      ${isF7 ? `<span class="badge badge-success">Flip7 (+15)</span>` : ''}
+                      <span class="badge ${sc > 0 ? 'badge-primary' : 'badge-neutral'} num">${sc} p</span>
+                    </div>
+                  </div>
+                  <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+                    <button class="btn btn-danger-soft btn-xs" onclick="window.App.setFlip7DraftBust(${idx})">Tjock (0)</button>
+                    <button class="btn ${isF7 ? 'btn-success' : 'btn-secondary'} btn-xs" onclick="window.App.toggleFlip7DraftBonus(${idx})">+15 Flip 7</button>
+                    <button class="btn btn-secondary btn-xs" onclick="window.App.addFlip7Draft(${idx}, 5)">+5</button>
+                    <button class="btn btn-secondary btn-xs" onclick="window.App.addFlip7Draft(${idx}, 10)">+10</button>
+                    <button class="btn btn-secondary btn-xs" onclick="window.App.addFlip7Draft(${idx}, 20)">+20</button>
+                  </div>
+                  <div class="stepper-row">
+                    <button class="btn btn-secondary btn-sm" onclick="window.App.addFlip7Draft(${idx}, -1)">−</button>
+                    <input type="number" min="0" value="${sc}" oninput="window.App.inputFlip7Draft(${idx}, this.value)" />
+                    <button class="btn btn-secondary btn-sm" onclick="window.App.addFlip7Draft(${idx}, 1)">+</button>
+                    <button class="btn btn-ghost btn-sm" onclick="window.App.setFlip7DraftBust(${idx})">Nollställ</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+
+            <button class="btn btn-primary btn-block" onclick="window.App.saveFlip7Round('${match.id}')">✓ Spara runda ${match.rounds.length + 1}</button>
+          </div>
+        `;
+      }
+
+      function renderFlip7Table(match, standings) {
+        return `
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Rundprotokoll (klicka på ruta för att ändra)</h3>
+            </div>
+            ${match.rounds.length === 0 ? `<div class="empty-state">Inga rundor registrerade ännu.</div>` : `
+              <div class="table-scroll">
+                <table class="proto-table">
+                  <thead>
+                    <tr>
+                      <th>Runda</th>
+                      ${match.players.map(p => `<th>${esc(p)}</th>`).join('')}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${match.rounds.map((r, rIdx) => `
+                      <tr>
+                        <td>Runda ${rIdx + 1}</td>
+                        ${match.players.map((_, pIdx) => {
+                          const val = r.scores[pIdx];
+                          const f7 = r.flip7s && r.flip7s[pIdx];
+                          return `
+                            <td>
+                              <button class="cell-btn ${val === 0 ? 'struck' : ''}" onclick="window.App.openEditFlip7CellModal('${match.id}', ${rIdx}, ${pIdx})">
+                                ${val}${f7 ? ' ★' : ''}
+                              </button>
+                            </td>
+                          `;
+                        }).join('')}
+                      </tr>
+                    `).join('')}
+                    <tr class="summary-row">
+                      <td>Totalt</td>
+                      ${standings.byPlayer.map(p => `<td>${p.score} p</td>`).join('')}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      // ================= YATZY VIEW =================
+      function renderYatzyGame(match) {
+        const standings = getYatzyStandings(match);
+        const allComplete = standings.byPlayer.every(p => p.allFilled);
+
+        let html = `
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">🎲 Svenskt Yatzy</h2>
+              <button class="btn btn-danger-soft btn-xs" onclick="window.App.confirmFinishEarly('${match.id}')">Avsluta match</button>
+            </div>
+            ${allComplete ? `
+              <div class="alert alert-success flex-between">
+                <span>🎉 Alla rutor ifyllda! <strong>${esc(standings.ranked[0].name)}</strong> leder med <strong>${standings.ranked[0].score} p</strong>!</span>
+                <button class="btn btn-success btn-sm" onclick="window.App.finishMatch('${match.id}')">Avsluta & spara</button>
+              </div>
+            ` : ''}
+            <div class="leaderboard-grid">
+              ${standings.ranked.map(p => `
+                <div class="lb-card ${p.rank === 1 && p.filledCount > 0 ? 'leader' : ''}">
+                  <div class="lb-top">
+                    <span class="lb-name">${p.rank}. ${esc(p.name)}</span>
+                    ${p.rank === 1 && p.filledCount > 0 ? '<span>👑</span>' : ''}
+                  </div>
+                  <div class="lb-score num">${p.score} p</div>
+                  <div class="lb-meta">
+                    Övre: ${p.upperSum}/63
+                    (${p.pace >= 0 ? `<span style="color:var(--success);font-weight:700;">+${p.pace}</span>` : `<span style="color:var(--danger);font-weight:700;">${p.pace}</span>`})
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="card" style="padding:12px;">
+            <div class="table-scroll">
+              <table class="proto-table">
+                <thead>
+                  <tr>
+                    <th>Kategori</th>
+                    ${match.players.map(p => `<th>${esc(p)}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${YATZY_UPPER.map(cat => `
+                    <tr>
+                      <td>${esc(cat.name)} <span class="muted" style="font-size:11px;">(${cat.face * 3})</span></td>
+                      ${match.players.map((_, pIdx) => {
+                        const v = match.sheets[pIdx][cat.id];
+                        const isEmpty = v === null || v === undefined;
+                        const isStruck = !isEmpty && Number(v) === 0;
+                        return `
+                          <td>
+                            <button class="cell-btn ${isEmpty ? 'empty' : (isStruck ? 'struck' : '')}"
+                              onclick="window.App.openYatzyCellModal('${match.id}', ${pIdx}, '${cat.id}')">
+                              ${isEmpty ? '—' : (isStruck ? '0' : v)}
+                            </button>
+                          </td>
+                        `;
+                      }).join('')}
+                    </tr>
+                  `).join('')}
+
+                  <tr class="subsummary-row">
+                    <td>Summa (övre)</td>
+                    ${standings.byPlayer.map(p => `
+                      <td>
+                        ${p.upperSum}
+                        <span style="font-size:11px; color:${p.pace >= 0 ? 'var(--success)' : 'var(--danger)'};">
+                          (${p.pace >= 0 ? '+' + p.pace : p.pace})
+                        </span>
+                      </td>
+                    `).join('')}
+                  </tr>
+                  <tr class="subsummary-row">
+                    <td>Bonus (≥63)</td>
+                    ${standings.byPlayer.map(p => `
+                      <td>
+                        ${p.bonus > 0
+                          ? `<span style="color:var(--success);">+50</span>`
+                          : `<span class="muted" style="font-size:11px;">-${p.remainingToBonus} kvar</span>`}
+                      </td>
+                    `).join('')}
+                  </tr>
+
+                  ${YATZY_LOWER.map(cat => `
+                    <tr>
+                      <td>${esc(cat.name)}</td>
+                      ${match.players.map((_, pIdx) => {
+                        const v = match.sheets[pIdx][cat.id];
+                        const isEmpty = v === null || v === undefined;
+                        const isStruck = !isEmpty && Number(v) === 0;
+                        return `
+                          <td>
+                            <button class="cell-btn ${isEmpty ? 'empty' : (isStruck ? 'struck' : '')}"
+                              onclick="window.App.openYatzyCellModal('${match.id}', ${pIdx}, '${cat.id}')">
+                              ${isEmpty ? '—' : (isStruck ? '0' : v)}
+                            </button>
+                          </td>
+                        `;
+                      }).join('')}
+                    </tr>
+                  `).join('')}
+
+                  <tr class="summary-row">
+                    <td>TOTALT</td>
+                    ${standings.byPlayer.map(p => `<td>${p.score} p</td>`).join('')}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        return html;
+      }
+
+      // ================= CUSTOM GAME VIEW =================
+      function renderCustomGame(match) {
+        const standings = getCustomStandings(match);
+        const isRoundsMode = match.settings.mode === 'rounds';
+        const maxRounds = Number(match.settings.maxRounds) || 0;
+        const canAddRow = isRoundsMode && (maxRounds === 0 || match.rows.length < maxRounds);
+
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">📋 ${esc(match.title)}</h2>
+                <span class="muted">${match.settings.winCondition === 'lowest' ? 'Lägst poäng vinner' : 'Högst poäng vinner'}</span>
+              </div>
+              <button class="btn btn-danger-soft btn-xs" onclick="window.App.confirmFinishEarly('${match.id}')">Avsluta match</button>
+            </div>
+            <div class="leaderboard-grid">
+              ${standings.ranked.map(p => `
+                <div class="lb-card ${p.rank === 1 && match.rows.length > 0 ? 'leader' : ''}">
+                  <div class="lb-top">
+                    <span class="lb-name">${p.rank}. ${esc(p.name)}</span>
+                    ${p.rank === 1 && match.rows.length > 0 ? '<span>👑</span>' : ''}
+                  </div>
+                  <div class="lb-score num">${p.score} p</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Protokoll (tryck på ruta för att ändra)</h3>
+              ${canAddRow ? `<button class="btn btn-primary btn-sm" onclick="window.App.addCustomRound('${match.id}')">+ Runda</button>` : ''}
+            </div>
+
+            ${match.rows.length === 0 ? `
+              <div class="empty-state">
+                Tryck på "+ Runda" för att lägga till första rundan.
+              </div>
+            ` : `
+              <div class="table-scroll">
+                <table class="proto-table">
+                  <thead>
+                    <tr>
+                      <th>Rad</th>
+                      ${match.players.map(p => `<th>${esc(p)}</th>`).join('')}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${match.rows.map((r, rIdx) => `
+                      <tr>
+                        <td>${esc(r.label)}</td>
+                        ${match.players.map((_, pIdx) => {
+                          const v = r.scores[pIdx];
+                          const isEmpty = v === null || v === undefined || v === '';
+                          return `
+                            <td>
+                              <button class="cell-btn ${isEmpty ? 'empty' : ''}" onclick="window.App.openCustomCellModal('${match.id}', ${rIdx}, ${pIdx})">
+                                ${isEmpty ? '—' : v}
+                              </button>
+                            </td>
+                          `;
+                        }).join('')}
+                      </tr>
+                    `).join('')}
+                    <tr class="summary-row">
+                      <td>Totalt</td>
+                      ${standings.byPlayer.map(p => `<td>${p.score} p</td>`).join('')}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            `}
+
+            <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+              ${isRoundsMode && canAddRow ? `<button class="btn btn-secondary" onclick="window.App.openCustomRoundEntryModal('${match.id}')">Fyll i ny runda för alla</button>` : ''}
+              <button class="btn btn-success" style="flex:1;" onclick="window.App.finishMatch('${match.id}')">✓ Avsluta & spara match</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // ================= ACTIONS & MODALS =================
+      window.App = {
+        closeModal,
+
+        setLobbyTab(tab) {
+          state.ui.lobbyTab = tab;
+          saveState();
+          render();
+        },
+
+        goToLobby() {
+          state.activeMatchId = null;
+          saveState();
+          render();
+        },
+
+        resumeMatch(id) {
+          state.activeMatchId = id;
+          saveState();
+          render();
+        },
+
+        deleteOngoingMatch(id) {
+          if (!confirm('Vill du ta bort denna pågående match?')) return;
+          state.ongoingMatches = state.ongoingMatches.filter(m => m.id !== id);
+          if (state.activeMatchId === id) state.activeMatchId = null;
+          saveState();
+          render();
+        },
+
+        deleteHistoryMatch(id) {
+          if (!confirm('Ta bort denna match från historiken?')) return;
+          state.history = state.history.filter(m => m.id !== id);
+          saveState();
+          render();
+        },
+
+        addLobbyPlayerFromForm(e) {
+          e.preventDefault();
+          const input = document.getElementById('newPlayerName');
+          const saveFav = document.getElementById('saveAsFavCheck')?.checked;
+          const name = input.value.trim();
+          if (!name) return;
+          if (state.lobbyPlayers.some(p => p.toLowerCase() === name.toLowerCase())) {
+            showToast('Spelaren finns redan i matchen.');
+            return;
+          }
+          state.lobbyPlayers.push(name);
+          if (saveFav && !state.favorites.some(f => f.toLowerCase() === name.toLowerCase())) {
+            state.favorites.push(name);
+          }
+          saveState();
+          render();
+        },
+
+        toggleFavInMatch(favIdx) {
+          const name = state.favorites[favIdx];
+          if (!name) return;
+          const idx = state.lobbyPlayers.indexOf(name);
+          if (idx >= 0) state.lobbyPlayers.splice(idx, 1);
+          else state.lobbyPlayers.push(name);
+          saveState();
+          render();
+        },
+
+        editFavoriteModal(favIdx) {
+          const name = state.favorites[favIdx];
+          openModal(`
+            <div class="modal-header">
+              <h3 class="modal-title">Redigera snabbprofil</h3>
+              <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Stäng</button>
+            </div>
+            <label class="field-label">Namn</label>
+            <input type="text" id="editFavInput" value="${esc(name)}" maxlength="24" />
+            <div style="display:flex; gap:8px; margin-top:14px;">
+              <button class="btn btn-danger-soft" onclick="window.App.deleteFavorite(${favIdx})">Ta bort</button>
+              <button class="btn btn-primary" style="flex:1;" onclick="window.App.saveFavoriteEdit(${favIdx})">Spara ändring</button>
+            </div>
+          `);
+        },
+
+        saveFavoriteEdit(favIdx) {
+          const oldName = state.favorites[favIdx];
+          const newName = document.getElementById('editFavInput').value.trim();
+          if (!newName) return;
+          state.favorites[favIdx] = newName;
+          const lobbyIdx = state.lobbyPlayers.indexOf(oldName);
+          if (lobbyIdx >= 0) state.lobbyPlayers[lobbyIdx] = newName;
+          saveState();
+          closeModal();
+          render();
+        },
+
+        deleteFavorite(favIdx) {
+          state.favorites.splice(favIdx, 1);
+          saveState();
+          closeModal();
+          render();
+        },
+
+        moveLobbyPlayer(idx, dir) {
+          const target = idx + dir;
+          if (target < 0 || target >= state.lobbyPlayers.length) return;
+          const arr = state.lobbyPlayers;
+          [arr[idx], arr[target]] = [arr[target], arr[idx]];
+          saveState();
+          render();
+        },
+
+        removeLobbyPlayer(idx) {
+          state.lobbyPlayers.splice(idx, 1);
+          saveState();
+          render();
+        },
+
+        clearLobbyPlayers() {
+          state.lobbyPlayers = [];
+          saveState();
+          render();
+        },
+
+        // ---- Start Games ----
+        openStartPlumpModal() {
+          if (state.lobbyPlayers.length < 2) return;
+          const maxC = Math.floor(52 / state.lobbyPlayers.length);
+          const totalR = generatePlumpRounds(state.lobbyPlayers.length).length;
+          openModal(`
+            <div class="modal-header">
+              <h3 class="modal-title">🃏 Starta Plump</h3>
+              <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Avbryt</button>
+            </div>
+            <p class="muted" style="margin-top:0;">
+              <strong>${state.lobbyPlayers.length} spelare:</strong> Max ${maxC} kort per spelare (${totalR} rundor totalt, inkl. ${state.lobbyPlayers.length} rundor med 1 kort).
+            </p>
+            <label class="field-label">Husregel för 0-bud som går hem</label>
+            <select id="plumpZeroRule">
+              <option value="10" selected>10 poäng (Standard: 10 + 0)</option>
+              <option value="5">5 poäng (Husregel: 0-bud ger 5 p)</option>
+            </select>
+            <button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="window.App.startPlumpGame()">Starta Plump!</button>
+          `);
+        },
+
+        startPlumpGame() {
+          const zeroPts = Number(document.getElementById('plumpZeroRule')?.value) || 10;
+          const match = createPlumpMatch(state.lobbyPlayers, zeroPts);
+          state.ongoingMatches.unshift(match);
+          state.activeMatchId = match.id;
+          state.ui.plumpView = 'play';
+          saveState();
+          closeModal();
+          render();
+        },
+
+        openStartFlip7Modal() {
+          if (state.lobbyPlayers.length < 2) return;
+          openModal(`
+            <div class="modal-header">
+              <h3 class="modal-title">7️⃣ Starta Flip7</h3>
+              <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Avbryt</button>
+            </div>
+            <label class="field-label">Målpoäng att spela till</label>
+            <input type="number" id="flip7TargetInput" value="200" min="50" step="10" />
+            <button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="window.App.startFlip7Game()">Starta Flip7!</button>
+          `);
+        },
+
+        startFlip7Game() {
+          const target = Number(document.getElementById('flip7TargetInput')?.value) || 200;
+          const match = createFlip7Match(state.lobbyPlayers, target);
+          state.ongoingMatches.unshift(match);
+          state.activeMatchId = match.id;
+          state.ui.flip7View = 'play';
+          saveState();
+          closeModal();
+          render();
+        },
+
+        startYatzyGame() {
+          if (state.lobbyPlayers.length < 1) return;
+          const match = createYatzyMatch(state.lobbyPlayers);
+          state.ongoingMatches.unshift(match);
+          state.activeMatchId = match.id;
+          saveState();
+          render();
+        },
+
+        startCustomGame(templateId) {
+          if (state.lobbyPlayers.length < 1) return;
+          const tpl = state.customTemplates.find(t => t.id === templateId);
+          if (!tpl) return;
+          const match = createCustomMatch(state.lobbyPlayers, tpl);
+          state.ongoingMatches.unshift(match);
+          state.activeMatchId = match.id;
+          saveState();
+          render();
+        },
+
+        // ---- Plump Actions ----
+        setPlumpView(v) {
+          state.ui.plumpView = v;
+          saveState();
+          render();
+        },
+
+        setPlumpBid(pIdx, val) {
+          const match = getActiveMatch();
+          if (!match) return;
+          const r = match.rounds[match.currentRoundIndex];
+          const num = Math.max(0, Math.min(r.cards, Number(val)));
+
+          // Check forbidden rule if all others have bid
+          const others = r.bids.map((b, i) => i === pIdx ? null : b).filter(b => b !== null);
+          if (others.length === match.players.length - 1) {
+            const sumOthers = others.reduce((a, b) => a + Number(b), 0);
+            if (sumOthers + num === r.cards) {
+              showToast(`Förbjudet! Budsumman får inte bli ${r.cards}.`);
+              return;
+            }
+          }
+
+          r.bids[pIdx] = num;
+          match.updatedAt = Date.now();
+          saveState();
+          render();
+        },
+
+        stepPlumpBid(pIdx, delta) {
+          const match = getActiveMatch();
+          if (!match) return;
+          const r = match.rounds[match.currentRoundIndex];
+          const cur = r.bids[pIdx] === null ? 0 : r.bids[pIdx];
+          let next = Math.max(0, Math.min(r.cards, cur + delta));
+          // Skip forbidden if all others have bid
+          const others = r.bids.map((b, i) => i === pIdx ? null : b).filter(b => b !== null);
+          if (others.length === match.players.length - 1) {
+            const sumOthers = others.reduce((a, b) => a + Number(b), 0);
+            if (sumOthers + next === r.cards) {
+              const skip = next + (delta >= 0 ? 1 : -1);
+              if (skip >= 0 && skip <= r.cards) next = skip;
+            }
+          }
+          window.App.setPlumpBid(pIdx, next);
+        },
+
+        inputPlumpBid(pIdx, raw) {
+          if (raw === '') {
+            const match = getActiveMatch();
+            match.rounds[match.currentRoundIndex].bids[pIdx] = null;
+            saveState();
+            render();
+            return;
+          }
+          window.App.setPlumpBid(pIdx, parseInt(raw, 10) || 0);
+        },
+
+        lockPlumpBids() {
+          const match = getActiveMatch();
+          if (!match) return;
+          const r = match.rounds[match.currentRoundIndex];
+          if (r.bids.some(b => b === null || b === undefined)) {
+            showToast('Alla spelare måste lägga ett bud.');
+            return;
+          }
+          const sum = r.bids.reduce((a, b) => a + Number(b), 0);
+          if (sum === r.cards) {
+            showToast(`Budsumman får inte vara lika med ${r.cards}!`);
+            return;
+          }
+          r.phase = 'trick';
+          match.updatedAt = Date.now();
+          saveState();
+          render();
+        },
+
+        backToPlumpBids() {
+          const match = getActiveMatch();
+          if (!match) return;
+          match.rounds[match.currentRoundIndex].phase = 'bid';
+          saveState();
+          render();
+        },
+
+        setPlumpTrick(pIdx, val) {
+          const match = getActiveMatch();
+          if (!match) return;
+          const r = match.rounds[match.currentRoundIndex];
+          r.tricks[pIdx] = Number(val);
+          match.updatedAt = Date.now();
+          saveState();
+          render();
+        },
+
+        stepPlumpTrick(pIdx, delta) {
+          const match = getActiveMatch();
+          if (!match) return;
+          const r = match.rounds[match.currentRoundIndex];
+          const cur = r.tricks[pIdx] === null ? 0 : Number(r.tricks[pIdx]);
+          const next = Math.max(0, Math.min(r.cards, cur + delta));
+          window.App.setPlumpTrick(pIdx, next);
+        },
+
+        inputPlumpTrick(pIdx, raw) {
+          const match = getActiveMatch();
+          if (!match) return;
+          const r = match.rounds[match.currentRoundIndex];
+          if (raw === '') {
+            r.tricks[pIdx] = null;
+          } else {
+            r.tricks[pIdx] = Number(raw);
+          }
+          saveState();
+          // Preserve cursor focus by re-rendering only if valid? Actually re-render is needed for validation alert; let's keep focus!
+          const activeIdx = pIdx;
+          render();
+          const inputs = document.querySelectorAll('.stepper-row input[type="number"]');
+          // Not relying on positional index blindly; it's fine, user can tap or use buttons, or let's restore focus by data attribute? Let's keep it clean.
+        },
+
+        finishPlumpRound() {
+          const match = getActiveMatch();
+          if (!match) return;
+          const r = match.rounds[match.currentRoundIndex];
+          const sum = r.tricks.reduce((a, b) => a + Number(b), 0);
+          if (r.tricks.some(t => t === null || isNaN(t) || !Number.isInteger(t) || t < 0 || t > r.cards)) {
+            showToast('Ogiltigt stickantal.');
+            return;
+          }
+          if (sum !== r.cards) {
+            showToast(`Summan av stick måste vara ${r.cards}.`);
+            return;
+          }
+          r.completed = true;
+          if (match.currentRoundIndex < match.rounds.length - 1) {
+            match.currentRoundIndex += 1;
+          }
+          match.updatedAt = Date.now();
+          saveState();
+          render();
+        },
+
+        undoLastPlumpRound() {
+          const match = getActiveMatch();
+          if (!match || match.currentRoundIndex === 0) return;
+          match.currentRoundIndex -= 1;
+          match.rounds[match.currentRoundIndex].completed = false;
+          match.rounds[match.currentRoundIndex].phase = 'trick';
+          saveState();
+          render();
+        },
+
+        openPlumpSettingsModal(matchId) {
+          const match = state.ongoingMatches.find(m => m.id === matchId);
+          if (!match) return;
+          const cur = match.settings?.zeroBidPoints ?? 10;
+          openModal(`
+            <div class="modal-header">
+              <h3 class="modal-title">Plump – Inställningar</h3>
+              <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Stäng</button>
+            </div>
+            <label class="field-label">Poäng för lyckat 0-bud</label>
+            <select id="editPlumpZeroRule">
+              <option value="10" ${cur === 10 ? 'selected' : ''}>10 poäng (Standard)</option>
+              <option value="5" ${cur === 5 ? 'selected' : ''}>5 poäng (Husregel)</option>
+            </select>
+            <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="window.App.savePlumpSettings('${matchId}')">Spara</button>
+          `);
+        },
+
+        savePlumpSettings(matchId) {
+          const match = state.ongoingMatches.find(m => m.id === matchId);
+          if (!match) return;
+          match.settings.zeroBidPoints = Number(document.getElementById('editPlumpZeroRule').value) || 10;
+          saveState();
+          closeModal();
+          render();
+        },
+
+        // ---- Flip7 Actions ----
+        setFlip7View(v) {
+          state.ui.flip7View = v;
+          saveState();
+          render();
+        },
+
+        setFlip7DraftBust(idx) {
+          flip7Draft.scores[idx] = 0;
+          flip7Draft.flip7s[idx] = false;
+          render();
+        },
+
+        toggleFlip7DraftBonus(idx) {
+          if (flip7Draft.flip7s[idx]) {
+            flip7Draft.flip7s[idx] = false;
+            flip7Draft.scores[idx] = Math.max(0, flip7Draft.scores[idx] - 15);
+          } else {
+            flip7Draft.flip7s[idx] = true;
+            flip7Draft.scores[idx] = Math.max(0, flip7Draft.scores[idx]) + 15;
+          }
+          render();
+        },
+
+        addFlip7Draft(idx, delta) {
+          flip7Draft.scores[idx] = Math.max(0, Number(flip7Draft.scores[idx]) + delta);
+          render();
+        },
+
+        inputFlip7Draft(idx, val) {
+          flip7Draft.scores[idx] = Math.max(0, parseInt(val, 10) || 0);
+        },
+
+        saveFlip7Round(matchId) {
+          const match = state.ongoingMatches.find(m => m.id === matchId);
+          if (!match) return;
+          match.rounds.push({
+            scores: flip7Draft.scores.map(v => Math.max(0, Number(v) || 0)),
+            flip7s: [...flip7Draft.flip7s]
+          });
+          match.updatedAt = Date.now();
+          flip7Draft = { matchId: null, scores: [], flip7s: [] };
+          saveState();
+          showToast(`Runda ${match.rounds.length} sparad!`);
+          render();
+        },
+
+        openFlip7TargetModal(matchId) {
+          const match = state.ongoingMatches.find(m => m.id === matchId);
+          if (!match) return;
+          openModal(`
+            <div class="modal-header">
+              <h3 class="modal-title">Ändra målpoäng</h3>
+              <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Stäng</button>
+            </div>
+            <label class="field-label">Målpoäng</label>
+            <input type="number" id="editFlip7Target" value="${match.settings.targetScore}" min="50" step="10" />
+            <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="window.App.saveFlip7Target('${matchId}')">Spara</button>
+          `);
+        },
+
+        saveFlip7Target(matchId) {
+          const match = state.ongoingMatches.find(m => m.id === matchId);
+          if (!match) return;
+          match.settings.targetScore = Math.max(10, Number(document.getElementById('editFlip7Target').value) || 200);
+          saveState();
+          closeModal();
+          render();
+        },
+
+        openEditFlip7CellModal(matchId, rIdx, pIdx) {
+          const match = state.ongoingMatches.find(m => m.id === matchId);
+          if (!match) return;
+          const curScore = match.rounds[rIdx].scores[pIdx];
+          const curF7 = !!(match.rounds[rIdx].flip7s && match.rounds[rIdx].flip7s[pIdx]);
+          openModal(`
+            <div class="modal-header">
+              <h3 class="modal-title">Ändra Runda ${rIdx + 1} – ${esc(match.players[pIdx])}</h3>
+              <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Stäng</button>
+            </div>
+            <label class="field-label">Poäng</label>
+            <input type="number" id="editFlip7CellScore" value="${curScore}" min="0" />
+            <label style="display:flex; align-items:center; gap:8px; margin-top:12px; font-weight:600; cursor:pointer;">
+              <input type="checkbox" id="editFlip7CellBonus" ${curF7 ? 'checked' : ''} style="width:20px; height:20px; min-height:auto;" />
+              Fick Flip 7 (+15) denna runda
+            </label>
+            <div style="display:flex; gap:8px; margin-top:16px;">
+              <button class="btn btn-danger-soft" onclick="document.getElementById('editFlip7CellScore').value=0; document.getElementById('editFlip7CellBonus').checked=false;">Tjock (0)</button>
+              <button class="btn btn-primary" style="flex:1;" onclick="window.App.saveFlip7Cell('${matchId}', ${rIdx}, ${pIdx})">Spara</button>
+            </div>
+          `);
+        },
+
+        saveFlip7Cell(matchId, rIdx, pIdx) {
+          const match = state.ongoingMatches.find(m => m.id === matchId);
+          if (!match) return;
+          const val = Math.max(0, Number(document.getElementById('editFlip7CellScore').value) || 0);
+          const f7 = document.getElementById('editFlip7CellBonus').checked;
+          match.rounds[rIdx].scores[pIdx] = val;
+          if (!match.rounds[rIdx].flip7s) match.rounds[rIdx].flip7s = Array(match.players.length).fill(false);
+          match.rounds[rIdx].flip7s[pIdx] = f7;
+          match.updatedAt = Date.now();
+          saveState();
+          closeModal();
+          render();
+        },
+
+        // ---- Yatzy Actions ----
+        openYatzyCellModal(matchId, pIdx, catId) {
+          const match = state.ongoingMatches.find(m => m.id === matchId);
+          if (!match) return;
+          const upperCat = YATZY_UPPER.find(c => c.id === catId);
+          const lowerCat = YATZY_LOWER.find(c => c.id === catId);
+          const cat = upperCat || lowerCat;
+          const cur = match.sheets[pIdx][catId];
+
+          let quickVals = [];
+          if (upperCat) {
+            quickVals = [0, 1, 2, 3, 4, 5].map(k => k * upperCat.face);
+          } else if (lowerCat) {
+            quickVals = lowerCat.quick;
+          }
+
+          openModal(`
+            <div class="modal-header">
+              <h3 class="modal-title">${esc(match.players[pIdx])} – ${esc(cat.name)}</h3>
+              <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Stäng</button>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <label class="field-label">Snabbval</label>
+              <div class="quick-num-grid">
+                ${quickVals.map(v => `
+                  <button class="num-pill ${cur === v ? 'selected' : ''} ${v === 0 ? 'btn-danger-soft' : ''}"
+                    onclick="window.App.setYatzyScore('${matchId}', ${pIdx}, '${catId}', ${v})">
+                    ${v === 0 ? 'Stryk (0)' : v}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            ${!cat.fixed ? `
+              <div style="margin-bottom:14px;">
+                <label class="field-label">Eller ange exakt poäng</label>
+                <div class="input-row">
+                  <input type="number" id="yatzyCustomInput" min="0" max="${cat.max}" value="${cur !== null && cur !== undefined ? cur : ''}" placeholder="0–${cat.max}" />
+                  <button class="btn btn-primary" onclick="window.App.setYatzyScoreFromInput('${matchId}', ${pIdx}, '${catId}', ${cat.max})">Spara</button>
+                </div>
+              </div>
+            ` : ''}
+
+            ${cur !== null && cur !== undefined ? `
+              <button class="btn btn-ghost btn-block" onclick="window.App.setYatzyScore('${matchId}', ${pIdx}, '${catId}', null)">Rensa ruta (ej spelad)</button>
+            ` : ''}
+          `);
+        },
+
+        setYatzyScore(matchId, pIdx, catId, val) {
+          const match = state.ongoingMatches.find(m => m.id === matchId);
+          if (!match) return;
+          match.sheets[pIdx][catId] = val;
+          match.updatedAt = Date.now();
+          saveState();
+          closeModal();
+          render();
+        },
+
+        setYatzyScoreFromInput(matchId, pIdx, catId, maxVal) {
+          const raw = document.getElementById('yatzyCustomInput').value;
+          if (raw === '') {
+            window.App.setYatzyScore(matchId, pIdx, catId, null);
+            return;
+          }
+          const num = Math.max(0, Math.min(maxVal, Number(raw) || 0));
+          window.App.setYatzyScore(matchId, pIdx, catId, num);
+        },
+
+        // ---- Custom Game Actions ----
+        addCustomRound(matchId) {
+          const match = state.ongoingMatches.find(m => m.id === matchId);
+          if (!match) return;
+          match.rows.push({
+            label: `Runda ${match.rows.length + 1}`,
+            scores: Array(match.players.length).fill(null)
+          });
+          match.updatedAt = Date.now();
+          saveState();
+          render();
+        },
+
+        openCustomRoundEntryModal(matchId) {
+          const match = state.ongoingMatches.find(m => m.id === matchId);
+          if (!match) return;
+          openModal(`
+            <div class="modal-header">
+              <h3 class="modal-title">Ny runda (${match.rows.length + 1})</h3>
+              <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Avbryt</button>
+            </div>
+            ${match.players.map((p, idx) => `
+              <div style="margin-bottom:10px;">
+                <label class="field-label">${esc(p)}</label>
+                <input type="number" id="customRoundP_${idx}" placeholder="0" />
+              </div>
+            `).join('')}
+            <button class="btn btn-primary btn-block" style="margin-top:8px;" onclick="window.App.saveCustomRoundEntry('${matchId}')">Spara runda</button>
+          `);
+        },
+
+        saveCustomRoundEntry(matchId) {
+          const match = state.ongoingMatches.find(m => m.id === matchId);
+          if (!match) return;
+          const scores = match.players.map((_, idx) => {
+            const v = document.getElementById(`customRoundP_${idx}`).value;
+            return v === '' ? 0 : Number(v);
+          });
+          match.rows.push({ label: `Runda ${match.rows.length + 1}`, scores });
+          match.updatedAt = Date.now();
+          saveState();
+          closeModal();
+          render();
+        },
+
+        openCustomCellModal(matchId, rIdx, pIdx) {
+          const match = state.ongoingMatches.find(m => m.id === matchId);
+          if (!match) return;
+          const cur = match.rows[rIdx].scores[pIdx];
+          openModal(`
+            <div class="modal-header">
+              <h3 class="modal-title">${esc(match.players[pIdx])} – ${esc(match.rows[rIdx].label)}</h3>
+              <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Stäng</button>
+            </div>
+            <label class="field-label">Poäng (negativa tal stöds)</label>
+            <input type="number" id="customCellVal" value="${cur !== null && cur !== undefined ? cur : ''}" placeholder="Ange poäng" />
+            <div style="display:flex; gap:8px; margin-top:14px;">
+              <button class="btn btn-secondary" onclick="window.App.saveCustomCell('${matchId}', ${rIdx}, ${pIdx}, true)">Rensa</button>
+              <button class="btn btn-primary" style="flex:1;" onclick="window.App.saveCustomCell('${matchId}', ${rIdx}, ${pIdx}, false)">Spara</button>
+            </div>
+          `);
+        },
+
+        saveCustomCell(matchId, rIdx, pIdx, clear) {
+          const match = state.ongoingMatches.find(m => m.id === matchId);
+          if (!match) return;
+          if (clear) {
+            match.rows[rIdx].scores[pIdx] = null;
+          } else {
+            const raw = document.getElementById('customCellVal').value;
+            match.rows[rIdx].scores[pIdx] = raw === '' ? null : Number(raw);
+          }
+          match.updatedAt = Date.now();
+          saveState();
+          closeModal();
+          render();
+        },
+
+        // ---- Template Builder ----
+        openTemplateBuilder(editId) {
+          const existing = editId ? state.customTemplates.find(t => t.id === editId) : null;
+          const name = existing ? existing.name : '';
+          const mode = existing ? existing.mode : 'rounds';
+          const maxRounds = existing ? existing.maxRounds : 0;
+          const winCond = existing ? existing.winCondition : 'highest';
+          const catsText = existing ? existing.categories.join('\n') : '';
+
+          openModal(`
+            <div class="modal-header">
+              <h3 class="modal-title">${existing ? 'Redigera eget spel' : 'Skapa eget spel'}</h3>
+              <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Avbryt</button>
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <label class="field-label">Spelets namn</label>
+              <input type="text" id="tplName" value="${esc(name)}" placeholder="T.ex. 500, Golf, Uno..." />
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <label class="field-label">Vinstvillkor</label>
+              <select id="tplWin">
+                <option value="highest" ${winCond === 'highest' ? 'selected' : ''}>Högst poäng vinner</option>
+                <option value="lowest" ${winCond === 'lowest' ? 'selected' : ''}>Lägst poäng vinner</option>
+              </select>
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <label class="field-label">Typ av protokoll</label>
+              <select id="tplMode" onchange="document.getElementById('tplRoundsBox').style.display = this.value==='rounds'?'block':'none'; document.getElementById('tplCatsBox').style.display = this.value==='categories'?'block':'none';">
+                <option value="rounds" ${mode === 'rounds' ? 'selected' : ''}>Runda för runda</option>
+                <option value="categories" ${mode === 'categories' ? 'selected' : ''}>Förinställda rader/kategorier</option>
+              </select>
+            </div>
+
+            <div id="tplRoundsBox" style="margin-bottom:12px; display:${mode === 'rounds' ? 'block' : 'none'};">
+              <label class="field-label">Antal rundor (0 = obegränsat)</label>
+              <input type="number" id="tplMaxRounds" min="0" value="${maxRounds}" />
+            </div>
+
+            <div id="tplCatsBox" style="margin-bottom:12px; display:${mode === 'categories' ? 'block' : 'none'};">
+              <label class="field-label">Kategorier / Rader (en per rad eller kommatecken)</label>
+              <textarea id="tplCats" rows="5" placeholder="Hål 1&#10;Hål 2&#10;Hål 3">${esc(catsText)}</textarea>
+            </div>
+
+            <button class="btn btn-primary btn-block" onclick="window.App.saveTemplate('${editId || ''}')">Spara spelmall</button>
+          `);
+        },
+
+        saveTemplate(editId) {
+          const name = document.getElementById('tplName').value.trim();
+          if (!name) {
+            showToast('Ange ett namn på spelet.');
+            return;
+          }
+          const winCondition = document.getElementById('tplWin').value;
+          const mode = document.getElementById('tplMode').value;
+          const maxRounds = Math.max(0, parseInt(document.getElementById('tplMaxRounds').value, 10) || 0);
+          const rawCats = document.getElementById('tplCats').value;
+          const categories = rawCats
+            .split(/[\n,]+/)
+            .map(s => s.trim())
+            .filter(Boolean);
+
+          if (mode === 'categories' && categories.length === 0) {
+            showToast('Lägg till minst en kategori/rad.');
+            return;
+          }
+
+          if (editId) {
+            const tpl = state.customTemplates.find(t => t.id === editId);
+            if (tpl) {
+              tpl.name = name;
+              tpl.winCondition = winCondition;
+              tpl.mode = mode;
+              tpl.maxRounds = maxRounds;
+              tpl.categories = categories;
+            }
+          } else {
+            state.customTemplates.push({
+              id: uid(),
+              name,
+              winCondition,
+              mode,
+              maxRounds,
+              categories
+            });
+          }
+
+          saveState();
+          closeModal();
+          showToast('Spelmall sparad!');
+          render();
+        },
+
+        deleteTemplate(id) {
+          if (!confirm('Ta bort denna spelmall?')) return;
+          state.customTemplates = state.customTemplates.filter(t => t.id !== id);
+          saveState();
+          render();
+        },
+
+        // ---- Finish, History & Sharing ----
+        confirmFinishEarly(matchId) {
+          openModal(`
+            <div class="modal-header">
+              <h3 class="modal-title">Avsluta match?</h3>
+              <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Avbryt</button>
+            </div>
+            <p class="muted" style="margin-top:0;">Vill du avsluta matchen nu och spara nuvarande resultat i historiken?</p>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-secondary" style="flex:1;" onclick="window.App.closeModal()">Fortsätt spela</button>
+              <button class="btn btn-success" style="flex:1;" onclick="window.App.closeModal(); window.App.finishMatch('${matchId}')">Avsluta & spara</button>
+            </div>
+          `);
+        },
+
+        finishMatch,
+
+        copyMatchResult(matchId) {
+          const match = state.ongoingMatches.find(m => m.id === matchId) || state.history.find(m => m.id === matchId);
+          if (!match) return;
+          copyText(buildResultText(match));
+        },
+
+        copyHistoryResult(matchId) {
+          const match = state.history.find(m => m.id === matchId);
+          if (!match) return;
+          copyText(buildResultText(match));
+        },
+
+        viewHistoryModal(matchId) {
+          const match = state.history.find(m => m.id === matchId);
+          if (!match) return;
+          const text = buildResultText(match);
+          openModal(`
+            <div class="modal-header">
+              <h3 class="modal-title">${esc(match.title)}</h3>
+              <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Stäng</button>
+            </div>
+            <pre style="white-space:pre-wrap; font-family:inherit; background:var(--surface-alt); padding:12px; border-radius:10px; border:1px solid var(--border); margin:0 0 14px;">${esc(text)}</pre>
+            <button class="btn btn-primary btn-block" onclick="window.App.copyHistoryResult('${match.id}')">📋 Kopiera resultat</button>
+          `);
+        },
+
+        // ---- Backup Import/Export ----
+        openBackupModal() {
+          openModal(`
+            <div class="modal-header">
+              <h3 class="modal-title">Backup (Import & Export)</h3>
+              <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Stäng</button>
+            </div>
+            <p class="muted" style="margin-top:0;">
+              Exportera all sparad data (snabbprofiler, egna spelmallar, pågående matcher och historik) som en JSON-fil, eller importera en säkerhetskopia.
+            </p>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <button class="btn btn-primary btn-block" onclick="window.App.exportJSONFile()">⬇ Ladda ner JSON-backup</button>
+              <button class="btn btn-secondary btn-block" onclick="window.App.copyJSONBackup()">📋 Kopiera JSON till urklipp</button>
+              <div class="divider"></div>
+              <label class="field-label">Importera från JSON-fil</label>
+              <input type="file" accept=".json,application/json" onchange="window.App.importJSONFile(event)" />
+            </div>
+          `);
+        },
+
+        exportJSONFile() {
+          const dataStr = JSON.stringify(state, null, 2);
+          const blob = new Blob([dataStr], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `spelprotokoll-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Backup nedladdad!');
+        },
+
+        copyJSONBackup() {
+          copyText(JSON.stringify(state, null, 2));
+        },
+
+        importJSONFile(e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              if (!parsed || typeof parsed !== 'object') throw new Error('Ogiltigt format');
+              if (!confirm('Vill du ersätta din nuvarande data med denna backup?')) return;
+              const def = defaultState();
+              state = {
+                favorites: Array.isArray(parsed.favorites) ? parsed.favorites : def.favorites,
+                lobbyPlayers: Array.isArray(parsed.lobbyPlayers) ? parsed.lobbyPlayers : [],
+                customTemplates: Array.isArray(parsed.customTemplates) ? parsed.customTemplates : [],
+                ongoingMatches: Array.isArray(parsed.ongoingMatches) ? parsed.ongoingMatches : [],
+                history: Array.isArray(parsed.history) ? parsed.history : [],
+                activeMatchId: null,
+                ui: Object.assign({}, def.ui, parsed.ui || {})
+              };
+              saveState();
+              closeModal();
+              showToast('Backup importerad!');
+              render();
+            } catch (err) {
+              showToast('Kunde inte läsa JSON-filen. Kontrollera formatet.');
+            }
+          };
+          reader.readAsText(file);
+        }
+      };
+
+      // Initial save & render
+      saveState();
+      render();
+    })();
+  </script>
+</body>
+</html>
+```

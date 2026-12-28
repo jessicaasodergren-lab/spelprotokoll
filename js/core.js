@@ -37,6 +37,13 @@
       <path d="M17.25 9.2 C17.25 9.2 11.2 14.3 11.2 18.1 C11.2 20.4 13 21.7 14.7 21.7 C15.8 21.7 16.6 21.1 17.25 20.3 C17.9 21.1 18.7 21.7 19.8 21.7 C21.5 21.7 23.3 20.4 23.3 18.1 C23.3 14.3 17.25 9.2 17.25 9.2 Z" fill="#1b221e"/>
       <path d="M17.25 19.4 L14.8 24.4 L19.7 24.4 Z" fill="#1b221e"/>
     </svg>`,
+    canasta: `<svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <rect x="12" y="7.5" width="18" height="23.5" rx="3" fill="#e6c48a" stroke="#8f5207" stroke-width="1.3"/>
+      <rect x="9" y="5.5" width="18" height="23.5" rx="3" fill="#fdf2e2" stroke="#c77815" stroke-width="1.4"/>
+      <rect x="6" y="3.5" width="18" height="23.5" rx="3" fill="#ffffff" stroke="#1b4d3e" stroke-width="1.6"/>
+      <path d="M15 9.8 C13.8 8.1 11.4 8.4 11.4 10.6 C11.4 12.5 15 15.1 15 15.1 C15 15.1 18.6 12.5 18.6 10.6 C18.6 8.4 16.2 8.1 15 9.8 Z" fill="#c92a2a"/>
+      <rect x="9.5" y="18" width="11" height="4.2" rx="2" fill="#1b4d3e"/>
+    </svg>`,
     yatzy: `<svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
       <polygon points="18,4 31,11 18,18 5,11" fill="#ffffff" stroke="#2c3530" stroke-width="1.5" stroke-linejoin="round"/>
       <polygon points="5,11 18,18 18,32 5,25" fill="#f2ece0" stroke="#2c3530" stroke-width="1.5" stroke-linejoin="round"/>
@@ -96,7 +103,8 @@
         lobbyTab: 'new',
         plumpView: 'play',
         flip7View: 'play',
-        chicagoView: 'play'
+        chicagoView: 'play',
+        canastaView: 'play'
       }
     };
   }
@@ -240,6 +248,9 @@
     } else if (match.type === 'chicago') {
       ranked = App.getChicagoStandings(match).ranked;
       extra = `Givar: ${match.rounds.length} (Mål: ${match.settings.targetScore} p)`;
+    } else if (match.type === 'canasta') {
+      ranked = App.getCanastaStandings(match).ranked;
+      extra = `Omgångar: ${match.rounds.length} (Mål: ${(match.settings.targetScore || 21000).toLocaleString('sv-SE')} p)`;
     } else if (match.type === 'yatzy') {
       ranked = App.getYatzyStandings(match).ranked;
     } else if (match.type === 'custom') {
@@ -261,6 +272,8 @@
         lines.push(`${prefix} ${p.name}: ${p.score} p (${p.plumps} plump)`);
       } else if (match.type === 'yatzy') {
         lines.push(`${prefix} ${p.name}: ${p.score} p (Bonus: ${p.bonus > 0 ? '+50' : '0'})`);
+      } else if (match.type === 'canasta') {
+        lines.push(`${prefix} ${p.name}: ${p.score.toLocaleString('sv-SE')} p`);
       } else {
         lines.push(`${prefix} ${p.name}: ${p.score} p`);
       }
@@ -304,7 +317,7 @@
       appEl.innerHTML = App.renderLobby();
     } else {
       headerTitle.textContent = active.title;
-      headerSub.textContent = `${active.players.length} spelare: ${active.players.join(', ')}`;
+      headerSub.textContent = `${active.players.length} ${active.meta?.isPairs ? 'lag' : 'spelare'}: ${active.players.join(', ')}`;
       headerActions.innerHTML = `
         <button class="btn btn-header" onclick="window.App.openShareResultModal('${active.id}')" title="Dela eller kopiera ställningen">
           ${App.icons.share} Dela
@@ -315,6 +328,7 @@
       if (active.type === 'plump') appEl.innerHTML = App.renderPlumpGame(active);
       else if (active.type === 'flip7') appEl.innerHTML = App.renderFlip7Game(active);
       else if (active.type === 'chicago') appEl.innerHTML = App.renderChicagoGame(active);
+      else if (active.type === 'canasta') appEl.innerHTML = App.renderCanastaGame(active);
       else if (active.type === 'yatzy') appEl.innerHTML = App.renderYatzyGame(active);
       else if (active.type === 'custom') appEl.innerHTML = App.renderCustomGame(active);
     }

@@ -1,16 +1,65 @@
 (function (App) {
   'use strict';
 
-  let flip7Draft = { matchId: null, scores: [], flip7s: [] };
+  const MODIFIERS = [2, 4, 6, 8, 10];
+
+  let flip7Draft = { matchId: null, players: [] };
+
+  function emptyPlayerDraft() {
+    return {
+      numbers: [],
+      modifiers: [],
+      hasX2: false,
+      isFlip7: false,
+      busted: false,
+      manualScore: null
+    };
+  }
 
   function ensureFlip7Draft(match) {
-    if (flip7Draft.matchId !== match.id || flip7Draft.scores.length !== match.players.length) {
+    if (flip7Draft.matchId !== match.id || flip7Draft.players.length !== match.players.length) {
       flip7Draft = {
         matchId: match.id,
-        scores: Array(match.players.length).fill(0),
-        flip7s: Array(match.players.length).fill(false)
+        players: match.players.map(() => emptyPlayerDraft())
       };
     }
+  }
+
+  function calcDraftScore(d) {
+    if (d.busted) return 0;
+    if (d.manualScore !== null && d.manualScore !== '') {
+      return Math.max(0, Number(d.manualScore) || 0);
+    }
+    const numSum = d.numbers.reduce((a, b) => a + b, 0);
+    const modSum = d.modifiers.reduce((a, b) => a + b, 0);
+    const base = d.hasX2 ? numSum * 2 : numSum;
+    const bonus = d.isFlip7 ? 15 : 0;
+    return base + modSum + bonus;
+  }
+
+  function formatBreakdown(d) {
+    if (d.busted) return 'Åkte ur / Tjock (0 p)';
+    if (d.manualScore !== null && d.manualScore !== '') {
+      return `Manuell poäng: ${calcDraftScore(d)} p`;
+    }
+    const parts = [];
+    if (d.numbers.length > 0) {
+      const sorted = [...d.numbers].sort((a, b) => a - b);
+      const numSum = sorted.reduce((a, b) => a + b, 0);
+      let s = `Kort: ${sorted.join('+')} (${numSum})`;
+      if (d.hasX2) s += ` × 2 = ${numSum * 2}`;
+      parts.push(s);
+    } else if (d.hasX2) {
+      parts.push('×2 (inga sifferkort)');
+    }
+    if (d.modifiers.length > 0) {
+      const modSum = d.modifiers.reduce((a, b) => a + b, 0);
+      parts.push(`Extra: +${modSum}`);
+    }
+    if (d.isFlip7) {
+      parts.push('Flip 7: +15');
+    }
+    return parts.length ? parts.join(' • ') : 'Välj kort nedan (eller Tjock)';
   }
 
   function createFlip7Match(players, targetScore = 200) {
@@ -52,40 +101,90 @@
     return `
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">Runda ${match.rounds.length + 1}</h3>
-          <span class="muted">Ange poäng per spelare</span>
+          <div>
+            <h3 class="card-title">Omgång ${match.rounds.length + 1}</h3>
+            <span class="muted">Tryck på korten varje spelare har kvar när omgången är slut</span>
+          </div>
         </div>
 
         ${match.players.map((pName, idx) => {
-          const sc = flip7Draft.scores[idx];
-          const isF7 = flip7Draft.flip7s[idx];
+          const d = flip7Draft.players[idx];
+          const sc = calcDraftScore(d);
+          const breakdown = formatBreakdown(d);
+
           return `
-            <div class="plump-player-box">
+            <div class="plump-player-box ${d.busted ? 'has-error' : ''}">
               <div class="plump-player-head">
-                <strong>${App.esc(pName)}</strong>
+                <div>
+                  <strong style="font-size:17px;">${App.esc(pName)}</strong>
+                  ${d.numbers.length > 0 && !d.busted ? `<span class="muted" style="font-size:12px; margin-left:6px;">(${d.numbers.length}/7 kort)</span>` : ''}
+                </div>
                 <div style="display:flex; gap:6px; align-items:center;">
-                  ${isF7 ? `<span class="badge badge-success">Flip7 (+15)</span>` : ''}
-                  <span class="badge ${sc > 0 ? 'badge-primary' : 'badge-neutral'} num">${sc} p</span>
+                  ${d.isFlip7 && !d.busted ? `<span class="badge badge-success">Flip 7 (+15)</span>` : ''}
+                  ${d.busted ? `<span class="badge badge-danger">Tjock: 0 p</span>` : `<span class="badge ${sc > 0 ? 'badge-primary' : 'badge-neutral'} num" style="font-size:14px;">${sc} p</span>`}
                 </div>
               </div>
-              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
-                <button class="btn btn-danger-soft btn-xs" onclick="window.App.setFlip7DraftBust(${idx})">Tjock (0)</button>
-                <button class="btn ${isF7 ? 'btn-success' : 'btn-secondary'} btn-xs" onclick="window.App.toggleFlip7DraftBonus(${idx})">+15 Flip 7</button>
-                <button class="btn btn-secondary btn-xs" onclick="window.App.addFlip7Draft(${idx}, 5)">+5</button>
-                <button class="btn btn-secondary btn-xs" onclick="window.App.addFlip7Draft(${idx}, 10)">+10</button>
-                <button class="btn btn-secondary btn-xs" onclick="window.App.addFlip7Draft(${idx}, 20)">+20</button>
+
+              <div class="muted" style="font-size:13px; margin-bottom:8px;">${App.esc(breakdown)}</div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+                <button class="btn ${d.busted ? 'btn-danger' : 'btn-danger-soft'} btn-xs" onclick="window.App.toggleFlip7Bust(${idx})">
+                  ${d.busted ? '✓ Tjock (0 p)' : 'Tjock (0 p)'}
+                </button>
+                <button class="btn ${d.isFlip7 ? 'btn-success' : 'btn-secondary'} btn-xs" onclick="window.App.toggleFlip7Bonus(${idx})">
+                  Flip 7 (+15)
+                </button>
+                <button class="btn btn-ghost btn-xs" onclick="window.App.resetFlip7Player(${idx})">Rensa</button>
               </div>
+
+              <label class="field-label" style="font-size:11px;">Sifferkort (0–12)</label>
+              <div class="quick-num-grid" style="margin-bottom:10px;">
+                ${Array.from({ length: 13 }, (_, n) => {
+                  const sel = !d.busted && d.numbers.includes(n);
+                  return `
+                    <button class="num-pill ${sel ? 'selected' : ''}"
+                      style="min-width:40px; height:40px; font-size:15px;"
+                      onclick="window.App.toggleFlip7Number(${idx}, ${n})">
+                      ${n}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <label class="field-label" style="font-size:11px;">Extrakort (specialkort)</label>
+              <div class="quick-num-grid" style="margin-bottom:10px;">
+                <button class="num-pill ${!d.busted && d.hasX2 ? 'selected' : ''}"
+                  style="min-width:46px; height:38px; font-size:14px; border-color:var(--accent);"
+                  onclick="window.App.toggleFlip7X2(${idx})">
+                  ×2
+                </button>
+                ${MODIFIERS.map(m => {
+                  const sel = !d.busted && d.modifiers.includes(m);
+                  return `
+                    <button class="num-pill ${sel ? 'selected' : ''}"
+                      style="min-width:46px; height:38px; font-size:14px;"
+                      onclick="window.App.toggleFlip7Modifier(${idx}, ${m})">
+                      +${m}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
               <div class="stepper-row">
-                <button class="btn btn-secondary btn-sm" onclick="window.App.addFlip7Draft(${idx}, -1)">−</button>
-                <input type="number" min="0" value="${sc}" oninput="window.App.inputFlip7Draft(${idx}, this.value)" />
-                <button class="btn btn-secondary btn-sm" onclick="window.App.addFlip7Draft(${idx}, 1)">+</button>
-                <button class="btn btn-ghost btn-sm" onclick="window.App.setFlip7DraftBust(${idx})">Nollställ</button>
+                <span class="muted" style="font-size:12px;">Eller skriv poäng direkt:</span>
+                <input type="number" min="0"
+                  value="${d.manualScore !== null ? d.manualScore : ''}"
+                  placeholder="${sc}"
+                  oninput="window.App.inputFlip7Manual(${idx}, this.value)"
+                  style="width:88px; min-height:38px; font-size:15px;" />
               </div>
             </div>
           `;
         }).join('')}
 
-        <button class="btn btn-primary btn-block" onclick="window.App.saveFlip7Round('${match.id}')">✓ Spara runda ${match.rounds.length + 1}</button>
+        <button class="btn btn-primary btn-block" onclick="window.App.saveFlip7Round('${match.id}')">
+          ✓ Spara omgång ${match.rounds.length + 1}
+        </button>
       </div>
     `;
   }
@@ -94,21 +193,21 @@
     return `
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">Rundprotokoll (klicka på ruta för att ändra)</h3>
+          <h3 class="card-title">Protokoll (klicka på ruta för att ändra)</h3>
         </div>
-        ${match.rounds.length === 0 ? `<div class="empty-state">Inga rundor registrerade ännu.</div>` : `
+        ${match.rounds.length === 0 ? `<div class="empty-state">Inga omgångar registrerade ännu.</div>` : `
           <div class="table-scroll">
             <table class="proto-table">
               <thead>
                 <tr>
-                  <th>Runda</th>
+                  <th>Omgång</th>
                   ${match.players.map(p => `<th>${App.esc(p)}</th>`).join('')}
                 </tr>
               </thead>
               <tbody>
                 ${match.rounds.map((r, rIdx) => `
                   <tr>
-                    <td>Runda ${rIdx + 1}</td>
+                    <td>Omgång ${rIdx + 1}</td>
                     ${match.players.map((_, pIdx) => {
                       const val = r.scores[pIdx];
                       const f7 = r.flip7s && r.flip7s[pIdx];
@@ -176,8 +275,8 @@
         </div>
 
         <div class="tabs">
-          <button class="tab-btn ${view === 'play' ? 'active' : ''}" onclick="window.App.setFlip7View('play')">Ny runda</button>
-          <button class="tab-btn ${view === 'table' ? 'active' : ''}" onclick="window.App.setFlip7View('table')">Alla rundor (${match.rounds.length})</button>
+          <button class="tab-btn ${view === 'play' ? 'active' : ''}" onclick="window.App.setFlip7View('play')">Ny omgång</button>
+          <button class="tab-btn ${view === 'table' ? 'active' : ''}" onclick="window.App.setFlip7View('table')">Alla omgångar (${match.rounds.length})</button>
         </div>
       `;
 
@@ -215,43 +314,97 @@
       App.render();
     },
 
-    setFlip7DraftBust(idx) {
-      flip7Draft.scores[idx] = 0;
-      flip7Draft.flip7s[idx] = false;
-      App.render();
-    },
-
-    toggleFlip7DraftBonus(idx) {
-      if (flip7Draft.flip7s[idx]) {
-        flip7Draft.flip7s[idx] = false;
-        flip7Draft.scores[idx] = Math.max(0, flip7Draft.scores[idx] - 15);
-      } else {
-        flip7Draft.flip7s[idx] = true;
-        flip7Draft.scores[idx] = Math.max(0, flip7Draft.scores[idx]) + 15;
+    toggleFlip7Bust(idx) {
+      const d = flip7Draft.players[idx];
+      d.busted = !d.busted;
+      if (d.busted) {
+        d.numbers = [];
+        d.modifiers = [];
+        d.hasX2 = false;
+        d.isFlip7 = false;
+        d.manualScore = null;
       }
       App.render();
     },
 
-    addFlip7Draft(idx, delta) {
-      flip7Draft.scores[idx] = Math.max(0, Number(flip7Draft.scores[idx]) + delta);
+    toggleFlip7Bonus(idx) {
+      const d = flip7Draft.players[idx];
+      d.busted = false;
+      d.manualScore = null;
+      d.isFlip7 = !d.isFlip7;
       App.render();
     },
 
-    inputFlip7Draft(idx, val) {
-      flip7Draft.scores[idx] = Math.max(0, parseInt(val, 10) || 0);
+    toggleFlip7Number(idx, num) {
+      const d = flip7Draft.players[idx];
+      d.busted = false;
+      d.manualScore = null;
+      const pos = d.numbers.indexOf(num);
+      if (pos >= 0) {
+        d.numbers.splice(pos, 1);
+        if (d.numbers.length < 7) d.isFlip7 = false;
+      } else {
+        d.numbers.push(num);
+        if (d.numbers.length >= 7) {
+          d.isFlip7 = true;
+          App.showToast('7 olika kort = Flip 7 (+15 p)!');
+        }
+      }
+      App.render();
+    },
+
+    toggleFlip7X2(idx) {
+      const d = flip7Draft.players[idx];
+      d.busted = false;
+      d.manualScore = null;
+      d.hasX2 = !d.hasX2;
+      App.render();
+    },
+
+    toggleFlip7Modifier(idx, mod) {
+      const d = flip7Draft.players[idx];
+      d.busted = false;
+      d.manualScore = null;
+      const pos = d.modifiers.indexOf(mod);
+      if (pos >= 0) d.modifiers.splice(pos, 1);
+      else d.modifiers.push(mod);
+      App.render();
+    },
+
+    inputFlip7Manual(idx, raw) {
+      const d = flip7Draft.players[idx];
+      d.busted = false;
+      if (raw === '') {
+        d.manualScore = null;
+      } else {
+        d.manualScore = Math.max(0, parseInt(raw, 10) || 0);
+      }
+      // Uppdaterar poängbrickan utan att tappa fokus i fältet
+      App.render();
+      const inputs = document.querySelectorAll('.plump-player-box input[type="number"]');
+      if (inputs[idx]) {
+        inputs[idx].focus();
+        const len = String(inputs[idx].value).length;
+        try { inputs[idx].setSelectionRange(len, len); } catch (_) {}
+      }
+    },
+
+    resetFlip7Player(idx) {
+      flip7Draft.players[idx] = emptyPlayerDraft();
+      App.render();
     },
 
     saveFlip7Round(matchId) {
       const match = App.state.ongoingMatches.find(m => m.id === matchId);
       if (!match) return;
       match.rounds.push({
-        scores: flip7Draft.scores.map(v => Math.max(0, Number(v) || 0)),
-        flip7s: [...flip7Draft.flip7s]
+        scores: flip7Draft.players.map(d => calcDraftScore(d)),
+        flip7s: flip7Draft.players.map(d => !d.busted && d.isFlip7)
       });
       match.updatedAt = Date.now();
-      flip7Draft = { matchId: null, scores: [], flip7s: [] };
+      flip7Draft = { matchId: null, players: [] };
       App.saveState();
-      App.showToast(`Runda ${match.rounds.length} sparad!`);
+      App.showToast(`Omgång ${match.rounds.length} sparad!`);
       App.render();
     },
 
@@ -285,14 +438,14 @@
       const curF7 = !!(match.rounds[rIdx].flip7s && match.rounds[rIdx].flip7s[pIdx]);
       App.openModal(`
         <div class="modal-header">
-          <h3 class="modal-title">Ändra Runda ${rIdx + 1} – ${App.esc(match.players[pIdx])}</h3>
+          <h3 class="modal-title">Ändra Omgång ${rIdx + 1} – ${App.esc(match.players[pIdx])}</h3>
           <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Stäng</button>
         </div>
         <label class="field-label">Poäng</label>
         <input type="number" id="editFlip7CellScore" value="${curScore}" min="0" />
         <label style="display:flex; align-items:center; gap:8px; margin-top:12px; font-weight:600; cursor:pointer;">
           <input type="checkbox" id="editFlip7CellBonus" ${curF7 ? 'checked' : ''} style="width:20px; height:20px; min-height:auto;" />
-          Fick Flip 7 (+15) denna runda
+          Fick Flip 7 (+15) denna omgång
         </label>
         <div style="display:flex; gap:8px; margin-top:16px;">
           <button class="btn btn-danger-soft" onclick="document.getElementById('editFlip7CellScore').value=0; document.getElementById('editFlip7CellBonus').checked=false;">Tjock (0)</button>

@@ -7,19 +7,56 @@
 
   const App = (window.App = window.App || {});
 
-  App.icons = {
+App.icons = {
     info: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`,
     share: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
     edit: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
     up: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>`,
     down: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`,
     close: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
-    plump: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="12" height="16" rx="2" fill="#fff"/><rect x="9" y="2" width="12" height="16" rx="2" fill="#fdf2e2"/><polyline points="12.5 10.5 14.5 12.5 18 8.5" stroke="#c77815" stroke-width="2.2"/></svg>`,
-    flip7: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="#fff"/><path d="M9.5 8.5h5L11 16" stroke="#c77815" stroke-width="2.4"/></svg>`,
-    chicago: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="#fff"/><path d="M12 7.5C12 7.5 8.5 10.8 8.5 13C8.5 14.4 9.6 15.2 10.7 15.2C11.4 15.2 11.8 14.8 12 14.4C12.2 14.8 12.6 15.2 13.3 15.2C14.4 15.2 15.5 14.4 15.5 13C15.5 10.8 12 7.5 12 7.5Z" fill="#1b4d3e"/><line x1="12" y1="14.5" x2="12" y2="17" stroke="#1b4d3e" stroke-width="2"/></svg>`,
-    yatzy: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="#fff"/><circle cx="8.5" cy="8.5" r="1.3" fill="#1b4d3e" stroke="none"/><circle cx="15.5" cy="8.5" r="1.3" fill="#1b4d3e" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="#c77815" stroke="none"/><circle cx="8.5" cy="15.5" r="1.3" fill="#1b4d3e" stroke="none"/><circle cx="15.5" cy="15.5" r="1.3" fill="#1b4d3e" stroke="none"/></svg>`,
-    custom: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2" fill="#fff"/><path d="M9 4.5h6v-2H9v2z" fill="#fdf2e2"/><line x1="8.5" y1="10" x2="15.5" y2="10"/><line x1="8.5" y1="14" x2="15.5" y2="14"/><line x1="8.5" y1="17.5" x2="12.5" y2="17.5"/></svg>`,
-    plus: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`
+    plump: `<svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <g transform="rotate(-10 14 18)">
+        <rect x="4.5" y="5" width="16" height="22" rx="3" fill="#ffffff" stroke="#2c3530" stroke-width="1.5"/>
+        <path d="M12.5 13.2 C11.3 11.4 8.7 11.7 8.7 14 C8.7 16 12.5 18.7 12.5 18.7 C12.5 18.7 16.3 16 16.3 14 C16.3 11.7 13.7 11.4 12.5 13.2 Z" fill="#c92a2a"/>
+      </g>
+      <g transform="rotate(8 22 19)">
+        <rect x="14.5" y="6" width="16" height="22" rx="3" fill="#fffdf8" stroke="#1b4d3e" stroke-width="1.6"/>
+        <circle cx="22.5" cy="17" r="5.2" fill="#1d7a46"/>
+        <polyline points="20 17 21.8 18.8 25.3 15.2" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </svg>`,
+    flip7: `<svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <rect x="9.5" y="5.5" width="19.5" height="26.5" rx="3.5" fill="#e6c48a"/>
+      <rect x="7.5" y="3.5" width="19.5" height="26.5" rx="3.5" fill="#fff8eb" stroke="#c77815" stroke-width="1.8"/>
+      <path d="M12.2 10.5 H22.2 L15.8 24.2" fill="none" stroke="#d9480f" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M27.5 3.5 L28.5 6.5 L31.5 7.5 L28.5 8.5 L27.5 11.5 L26.5 8.5 L23.5 7.5 L26.5 6.5 Z" fill="#f08c00"/>
+    </svg>`,
+    chicago: `<svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <rect x="9.5" y="5.5" width="19.5" height="26.5" rx="3.5" fill="#d9d0c1"/>
+      <rect x="7.5" y="3.5" width="19.5" height="26.5" rx="3.5" fill="#ffffff" stroke="#2c3530" stroke-width="1.6"/>
+      <path d="M17.25 9.2 C17.25 9.2 11.2 14.3 11.2 18.1 C11.2 20.4 13 21.7 14.7 21.7 C15.8 21.7 16.6 21.1 17.25 20.3 C17.9 21.1 18.7 21.7 19.8 21.7 C21.5 21.7 23.3 20.4 23.3 18.1 C23.3 14.3 17.25 9.2 17.25 9.2 Z" fill="#1b221e"/>
+      <path d="M17.25 19.4 L14.8 24.4 L19.7 24.4 Z" fill="#1b221e"/>
+    </svg>`,
+    yatzy: `<svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <polygon points="18,4 31,11 18,18 5,11" fill="#ffffff" stroke="#2c3530" stroke-width="1.5" stroke-linejoin="round"/>
+      <polygon points="5,11 18,18 18,32 5,25" fill="#f2ece0" stroke="#2c3530" stroke-width="1.5" stroke-linejoin="round"/>
+      <polygon points="18,18 31,11 31,25 18,32" fill="#ded5c3" stroke="#2c3530" stroke-width="1.5" stroke-linejoin="round"/>
+      <circle cx="18" cy="11" r="2.2" fill="#c92a2a"/>
+      <circle cx="8.6" cy="16.5" r="1.5" fill="#1b221e"/>
+      <circle cx="11.5" cy="21.5" r="1.5" fill="#1b221e"/>
+      <circle cx="14.4" cy="26.5" r="1.5" fill="#1b221e"/>
+      <circle cx="21.8" cy="26" r="1.5" fill="#1b221e"/>
+      <circle cx="27.2" cy="17" r="1.5" fill="#1b221e"/>
+    </svg>`,
+    custom: `<svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <rect x="6.5" y="5.5" width="23" height="27" rx="3.5" fill="#c77815" stroke="#8f5207" stroke-width="1.3"/>
+      <rect x="9.5" y="8.5" width="17" height="21" rx="1.5" fill="#ffffff"/>
+      <rect x="13.5" y="3.5" width="9" height="4.5" rx="1.5" fill="#e2b45a" stroke="#8f5207" stroke-width="1.2"/>
+      <line x1="12.5" y1="14" x2="23.5" y2="14" stroke="#1b4d3e" stroke-width="2" stroke-linecap="round"/>
+      <line x1="12.5" y1="19" x2="23.5" y2="19" stroke="#1b4d3e" stroke-width="2" stroke-linecap="round"/>
+      <line x1="12.5" y1="24" x2="19" y2="24" stroke="#1b4d3e" stroke-width="2" stroke-linecap="round"/>
+    </svg>`,
+    plus: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`
   };
 
   function uid() {

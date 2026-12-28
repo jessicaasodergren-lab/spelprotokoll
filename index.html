@@ -3,17 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Spelprotokoll – Plump, Flip7, Chicago, Yatzy & Egna spel</title>
-  <link rel="stylesheet" href="style.css?v=3" />
+  <title>Spelprotokoll – Spelbord & spelglädje</title>
+  <meta name="theme-color" content="#1b4d3e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Spelprotokoll" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
-        <div class="brand-suits" aria-hidden="true">♠<span class="red">♥</span>♣<span class="red">♦</span></div>
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <rect x="4" y="3" width="15" height="20" rx="2.5" fill="#fdf6e7" stroke="#e2b45a" stroke-width="1.6"/>
+            <line x1="7.5" y1="8.5" x2="15.5" y2="8.5" stroke="#1b4d3e" stroke-width="1.7" stroke-linecap="round"/>
+            <line x1="7.5" y1="12.5" x2="15.5" y2="12.5" stroke="#1b4d3e" stroke-width="1.7" stroke-linecap="round"/>
+            <line x1="7.5" y1="16.5" x2="12.5" y2="16.5" stroke="#1b4d3e" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M16 21.5L23 14.5L25 16.5L18 23.5L15.2 24.3L16 21.5Z" fill="#e2b45a" stroke="#143b2f" stroke-width="1.1" stroke-linejoin="round"/>
+          </svg>
+        </div>
         <div style="min-width:0;">
           <h1 class="brand-title" id="headerTitle">Spelprotokoll</h1>
-          <span class="brand-sub" id="headerSub">Plump • Flip7 • Chicago • Yatzy • Egna spel</span>
+          <span class="brand-sub" id="headerSub">Spelbord &amp; spelglädje</span>
         </div>
       </div>
       <div class="header-actions" id="headerActions"></div>
@@ -28,13 +43,13 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="js/core.js?v=3"></script>
-  <script src="js/lobby.js?v=3"></script>
-  <script src="js/plump.js?v=3"></script>
-  <script src="js/flip7.js?v=3"></script>
-  <script src="js/chicago.js?v=3"></script>
-  <script src="js/yatzy.js?v=3"></script>
-  <script src="js/custom.js?v=3"></script>
+  <script src="js/core.js?v=6"></script>
+  <script src="js/lobby.js?v=6"></script>
+  <script src="js/plump.js?v=6"></script>
+  <script src="js/flip7.js?v=6"></script>
+  <script src="js/chicago.js?v=6"></script>
+  <script src="js/yatzy.js?v=6"></script>
+  <script src="js/custom.js?v=6"></script>
   <script>
     window.App.init();
   </script>

@@ -9,6 +9,8 @@
     extra: 0
   };
 
+  let chicagoExpanded = false;
+
   function createChicagoMatch(players, settings) {
     return {
       id: App.uid(),
@@ -165,27 +167,52 @@
     `;
   }
 
-  function renderStickBlock(match, standings) {
+  function renderStickBlock(match) {
     const esc = App.esc;
     const events = match.currentRound?.events || [];
     const sistanEv = events.find(e => e.slot === 'sistan');
     const chicagoEvents = events.filter(e => e.slot === 'chicago');
     const hasChicagoWin = chicagoEvents.some(e => e.isChicagoWin);
 
+    // Om Steg 3A är färdigt (antingen Sistan vald, eller vinst i Chicago) -> fäll ihop snyggt
+    if (hasChicagoWin || (sistanEv && !chicagoExpanded)) {
+      const parts = [];
+      chicagoEvents.forEach(ev => {
+        parts.push(`${esc(match.players[ev.pIdx])}: ${esc(ev.label)} (${ev.pts >= 0 ? '+' + ev.pts : ev.pts} p)`);
+      });
+      if (sistanEv) {
+        parts.push(`${esc(match.players[sistanEv.pIdx])} tog Sistan (+5 p)`);
+      }
+      return `
+        <div class="plump-player-box" style="border-color:var(--success); background:var(--success-light);">
+          <div class="flex-between">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:var(--success); text-transform:uppercase;">Steg 3A: Stickspelet</div>
+              <div style="font-weight:700; font-size:15px;">✓ ${parts.join(' • ')}</div>
+            </div>
+            <button class="btn btn-secondary btn-xs" onclick="window.App.resetChicagoStickStep()">Ändra</button>
+          </div>
+        </div>
+      `;
+    }
+
     if (selectedSlotPlayer.chicago >= match.players.length) selectedSlotPlayer.chicago = 0;
     const chiIdx = selectedSlotPlayer.chicago;
 
     return `
-      <div class="plump-player-box" style="border-color:${sistanEv || hasChicagoWin ? 'var(--primary)' : 'var(--border)'};">
-        <div style="margin-bottom:10px;">
-          <div style="font-weight:700; font-size:15px;">Steg 3A: Stickspelet ("Sistan" eller Chicago)</div>
-          <div class="muted" style="font-size:13px;">Efter 3:e köpet spelar ni ut de 5 korten om stick</div>
+      <div class="plump-player-box">
+        <div class="flex-between" style="margin-bottom:8px;">
+          <div>
+            <div style="font-weight:700; font-size:15px;">Steg 3A: Stickspelet ("Sistan")</div>
+            <div class="muted" style="font-size:13px;">Efter 3:e köpet spelar ni ut de 5 korten</div>
+          </div>
+          ${!chicagoExpanded && chicagoEvents.length === 0 ? `<span class="badge badge-neutral">Ingen ropade Chicago</span>` : ''}
         </div>
 
         ${chicagoEvents.length > 0 ? `
           <div class="chip-wrap" style="margin-bottom:10px;">
             ${chicagoEvents.map(ev => `
-              <div class="fav-chip ${ev.isChicagoWin ? 'active' : ''}">
+              <div class="fav-chip">
                 <span style="font-size:13px; font-weight:700;">
                   ${esc(match.players[ev.pIdx])}: ${esc(ev.label)} (${ev.pts >= 0 ? '+' + ev.pts : ev.pts} p)
                 </span>
@@ -195,45 +222,44 @@
           </div>
         ` : ''}
 
-        ${!hasChicagoWin ? `
-          ${sistanEv ? `
-            <div class="alert alert-success flex-between" style="margin-bottom:10px; padding:8px 12px;">
-              <span>✓ <strong>Sistan (+5 p):</strong> ${esc(match.players[sistanEv.pIdx])}</span>
-              <button class="btn btn-secondary btn-xs" onclick="window.App.removeChicagoEventById('${sistanEv.id}')">Ändra</button>
-            </div>
-          ` : `
-            <label class="field-label" style="font-size:11px;">Vem tog sista sticket ("Sistan" +5 p)?</label>
-            <div class="chip-wrap" style="margin-bottom:12px;">
-              ${match.players.map((pName, idx) => `
-                <button class="btn btn-primary btn-sm" onclick="window.App.setChicagoSistan(${idx})">
-                  ${esc(pName)} (+5)
-                </button>
-              `).join('')}
-            </div>
-          `}
+        ${!sistanEv ? `
+          <label class="field-label" style="font-size:11px;">Vem tog sista sticket ("Sistan" +5 p)?</label>
+          <div class="chip-wrap" style="margin-bottom:10px;">
+            ${match.players.map((pName, idx) => `
+              <button class="btn btn-primary btn-sm" onclick="window.App.setChicagoSistan(${idx})">
+                ${esc(pName)} (+5)
+              </button>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        ${!chicagoExpanded ? `
+          <button class="btn btn-ghost btn-xs" style="color:var(--text-muted); padding-left:0;" onclick="window.App.toggleChicagoCallBox(true)">
+            📣 Ropade någon Chicago? (alla 5 stick) →
+          </button>
         ` : `
-          <div class="muted" style="font-size:13px; margin-bottom:8px;">✓ Chicago tagen – ingen separat Sistan-poäng delas ut.</div>
-        `}
-
-        <div class="divider" style="margin:10px 0;"></div>
-
-        <label class="field-label" style="font-size:11px;">Ropade någon Chicago? (alla 5 stick)</label>
-        <div class="chip-wrap" style="margin-bottom:8px;">
-          ${match.players.map((pName, idx) => `
-            <button class="btn ${idx === chiIdx ? 'btn-primary' : 'btn-secondary'} btn-xs"
-              onclick="window.App.selectChicagoSlotPlayer('chicago', ${idx})">
-              ${esc(pName)}
+          <div class="divider" style="margin:10px 0;"></div>
+          <div class="flex-between" style="margin-bottom:6px;">
+            <label class="field-label" style="font-size:11px; margin:0;">Vem ropade Chicago?</label>
+            <button class="btn btn-ghost btn-xs" onclick="window.App.toggleChicagoCallBox(false)">← Ingen ropade Chicago</button>
+          </div>
+          <div class="chip-wrap" style="margin-bottom:8px;">
+            ${match.players.map((pName, idx) => `
+              <button class="btn ${idx === chiIdx ? 'btn-primary' : 'btn-secondary'} btn-xs"
+                onclick="window.App.selectChicagoSlotPlayer('chicago', ${idx})">
+                ${esc(pName)}
+              </button>
+            `).join('')}
+          </div>
+          <div class="quick-num-grid">
+            <button class="btn btn-success btn-xs" onclick="window.App.addChicagoCall(${chiIdx}, true)">
+              ✓ Klarade Chicago (+15)
             </button>
-          `).join('')}
-        </div>
-        <div class="quick-num-grid">
-          <button class="btn btn-success btn-xs" onclick="window.App.addChicagoCall(${chiIdx}, true)">
-            ✓ Klarade Chicago (+15)
-          </button>
-          <button class="btn btn-danger-soft btn-xs" onclick="window.App.addChicagoCall(${chiIdx}, false)">
-            ✕ Missade Chicago (−15)
-          </button>
-        </div>
+            <button class="btn btn-danger-soft btn-xs" onclick="window.App.addChicagoCall(${chiIdx}, false)">
+              ✕ Missade Chicago (−15)
+            </button>
+          </div>
+        `}
       </div>
     `;
   }
@@ -294,7 +320,7 @@
 
         ${renderPokerSlotBlock(match, standings, 'buy1', 'Steg 1: Efter 1:a köpet (Pokerpoäng)', 'Vem hade bäst pokerhand efter första köpet?')}
         ${renderPokerSlotBlock(match, standings, 'buy2', 'Steg 2: Efter 2:a köpet (Pokerpoäng)', 'Vem hade bäst pokerhand efter andra köpet?')}
-        ${renderStickBlock(match, standings)}
+        ${renderStickBlock(match)}
         ${renderPokerSlotBlock(match, standings, 'buy3', 'Steg 3B: Efter 3:e köpet (Pokerpoäng)', 'Vem hade bäst pokerhand efter sticken?')}
         ${renderExtraBlock(match)}
 
@@ -469,6 +495,7 @@
       selectedSlotPlayer.buy3 = 0;
       selectedSlotPlayer.chicago = 0;
       selectedSlotPlayer.extra = 0;
+      chicagoExpanded = false;
       App.state.ongoingMatches.unshift(match);
       App.state.activeMatchId = match.id;
       App.state.ui.chicagoView = 'play';
@@ -485,6 +512,21 @@
 
     selectChicagoSlotPlayer(slot, idx) {
       selectedSlotPlayer[slot] = idx;
+      App.render();
+    },
+
+    toggleChicagoCallBox(open) {
+      chicagoExpanded = !!open;
+      App.render();
+    },
+
+    resetChicagoStickStep() {
+      const match = App.getActiveMatch();
+      if (!match || !match.currentRound) return;
+      match.currentRound.events = match.currentRound.events.filter(e => e.slot !== 'sistan' && e.slot !== 'chicago');
+      chicagoExpanded = false;
+      match.updatedAt = Date.now();
+      App.saveState();
       App.render();
     },
 
@@ -539,6 +581,7 @@
         label: 'Sistan',
         pts: 5
       });
+      chicagoExpanded = false;
       match.updatedAt = Date.now();
       App.saveState();
       App.showToast(`${match.players[pIdx]} tog Sistan (+5 p)`);
@@ -551,6 +594,7 @@
       if (!match.currentRound) match.currentRound = { events: [] };
       if (won) {
         match.currentRound.events = match.currentRound.events.filter(e => e.slot !== 'sistan');
+        chicagoExpanded = false;
       }
       match.currentRound.events.push({
         id: App.uid(),
@@ -601,6 +645,7 @@
       });
       match.currentRound = { events: [] };
       match.currentDealerIdx = (match.currentDealerIdx + 1) % match.players.length;
+      chicagoExpanded = false;
       match.updatedAt = Date.now();
       App.saveState();
       App.showToast(`Giv ${match.rounds.length} sparad!`);

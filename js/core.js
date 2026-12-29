@@ -55,6 +55,17 @@
       <circle cx="21.8" cy="26" r="1.5" fill="#1b221e"/>
       <circle cx="27.2" cy="17" r="1.5" fill="#1b221e"/>
     </svg>`,
+    belgiskYatzy: `<svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <polygon points="14.5,4.5 25.5,10 14.5,15.5 3.5,10" fill="#ffffff" stroke="#2c3530" stroke-width="1.4" stroke-linejoin="round"/>
+      <polygon points="3.5,10 14.5,15.5 14.5,27.5 3.5,22" fill="#f2ece0" stroke="#2c3530" stroke-width="1.4" stroke-linejoin="round"/>
+      <polygon points="14.5,15.5 25.5,10 25.5,22 14.5,27.5" fill="#ded5c3" stroke="#2c3530" stroke-width="1.4" stroke-linejoin="round"/>
+      <circle cx="14.5" cy="10" r="1.9" fill="#c92a2a"/>
+      <circle cx="7" cy="15.5" r="1.2" fill="#1b221e"/>
+      <circle cx="11" cy="22" r="1.2" fill="#1b221e"/>
+      <circle cx="20" cy="19" r="1.2" fill="#1b221e"/>
+      <rect x="16" y="19" width="17" height="13" rx="3.5" fill="#1b4d3e" stroke="#ffffff" stroke-width="1.4"/>
+      <text x="24.5" y="28.5" text-anchor="middle" font-family="sans-serif" font-size="9.5" font-weight="800" fill="#fdf6e7">12</text>
+    </svg>`,
     custom: `<svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
       <rect x="6.5" y="5.5" width="23" height="27" rx="3.5" fill="#c77815" stroke="#8f5207" stroke-width="1.3"/>
       <rect x="9.5" y="8.5" width="17" height="21" rx="1.5" fill="#ffffff"/>
@@ -104,7 +115,9 @@
         plumpView: 'play',
         flip7View: 'play',
         chicagoView: 'play',
-        canastaView: 'play'
+        canastaView: 'play',
+        yatzyView: 'play',
+        belgiskYatzyView: 'play'
       }
     };
   }
@@ -253,6 +266,8 @@
       extra = `Omgångar: ${match.rounds.length} (Mål: ${(match.settings.targetScore || 21000).toLocaleString('sv-SE')} p)`;
     } else if (match.type === 'yatzy') {
       ranked = App.getYatzyStandings(match).ranked;
+    } else if (match.type === 'belgisk_yatzy') {
+      ranked = App.getBelgiskYatzyStandings(match).ranked;
     } else if (match.type === 'custom') {
       ranked = App.getCustomStandings(match).ranked;
       extra = match.settings.winCondition === 'lowest' ? 'Lägst poäng vinner' : 'Högst poäng vinner';
@@ -272,6 +287,8 @@
         lines.push(`${prefix} ${p.name}: ${p.score} p (${p.plumps} plump)`);
       } else if (match.type === 'yatzy') {
         lines.push(`${prefix} ${p.name}: ${p.score} p (Bonus: ${p.bonus > 0 ? '+50' : '0'})`);
+      } else if (match.type === 'belgisk_yatzy') {
+        lines.push(`${prefix} ${p.name}: ${p.totalMarks}/72 rutor (${p.closedCount}/12 stängda)`);
       } else if (match.type === 'canasta') {
         lines.push(`${prefix} ${p.name}: ${p.score.toLocaleString('sv-SE')} p`);
       } else {
@@ -330,6 +347,7 @@
       else if (active.type === 'chicago') appEl.innerHTML = App.renderChicagoGame(active);
       else if (active.type === 'canasta') appEl.innerHTML = App.renderCanastaGame(active);
       else if (active.type === 'yatzy') appEl.innerHTML = App.renderYatzyGame(active);
+      else if (active.type === 'belgisk_yatzy') appEl.innerHTML = App.renderBelgiskYatzyGame(active);
       else if (active.type === 'custom') appEl.innerHTML = App.renderCustomGame(active);
     }
   };

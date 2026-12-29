@@ -143,6 +143,14 @@
             <div class="game-tile-desc">Klassiskt protokoll med automatisk +50 bonus vid 63 p.</div>
           </button>
 
+          <button class="game-tile" onclick="window.App.startBelgiskYatzyGame()" ${!canStartYatzy ? 'disabled' : ''}>
+            <div class="game-tile-head">
+              <div class="game-icon-box">${icons.belgiskYatzy}</div>
+              <div class="game-tile-title">Belgisk Yatzy</div>
+            </div>
+            <div class="game-tile-desc">6 tärningar • Samla 6 st av varje siffra 1–12.</div>
+          </button>
+
           ${customTiles}
 
           <button class="game-tile" style="border-style:dashed; justify-content:center; align-items:center; text-align:center;" onclick="window.App.openTemplateBuilder()">
@@ -205,6 +213,10 @@
       else if (m.type === 'chicago') winnerText = App.getChicagoStandings(m).ranked[0]?.name + ' vann (' + App.getChicagoStandings(m).ranked[0]?.score + ' p)';
       else if (m.type === 'canasta') winnerText = App.getCanastaStandings(m).ranked[0]?.name + ' vann (' + (App.getCanastaStandings(m).ranked[0]?.score || 0).toLocaleString('sv-SE') + ' p)';
       else if (m.type === 'yatzy') winnerText = App.getYatzyStandings(m).ranked[0]?.name + ' vann (' + App.getYatzyStandings(m).ranked[0]?.score + ' p)';
+      else if (m.type === 'belgisk_yatzy') {
+        const top = App.getBelgiskYatzyStandings(m).ranked[0];
+        winnerText = top?.name + ' vann (' + top?.totalMarks + '/72 rutor)';
+      }
       else if (m.type === 'custom') winnerText = App.getCustomStandings(m).ranked[0]?.name + ' vann (' + App.getCustomStandings(m).ranked[0]?.score + ' p)';
 
       return `

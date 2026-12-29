@@ -66,6 +66,20 @@
       <rect x="16" y="19" width="17" height="13" rx="3.5" fill="#1b4d3e" stroke="#ffffff" stroke-width="1.4"/>
       <text x="24.5" y="28.5" text-anchor="middle" font-family="sans-serif" font-size="9.5" font-weight="800" fill="#fdf6e7">12</text>
     </svg>`,
+    backgammon: `<svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <rect x="4" y="6" width="28" height="24" rx="3.5" fill="#fdf2e2" stroke="#8f5207" stroke-width="1.8"/>
+      <line x1="18" y1="6" x2="18" y2="30" stroke="#8f5207" stroke-width="1.8"/>
+      <polygon points="7,7.2 10.5,7.2 8.75,16.5" fill="#1b4d3e"/>
+      <polygon points="11.5,7.2 15,7.2 13.25,16.5" fill="#c53030"/>
+      <polygon points="21,7.2 24.5,7.2 22.75,16.5" fill="#1b4d3e"/>
+      <polygon points="25.5,7.2 29,7.2 27.25,16.5" fill="#c53030"/>
+      <polygon points="7,28.8 10.5,28.8 8.75,19.5" fill="#c53030"/>
+      <polygon points="11.5,28.8 15,28.8 13.25,19.5" fill="#1b4d3e"/>
+      <polygon points="21,28.8 24.5,28.8 22.75,19.5" fill="#c53030"/>
+      <polygon points="25.5,28.8 29,28.8 27.25,19.5" fill="#1b4d3e"/>
+      <circle cx="8.8" cy="25.2" r="2.7" fill="#ffffff" stroke="#2c3530" stroke-width="1.1"/>
+      <circle cx="27.2" cy="10.8" r="2.7" fill="#1b221e" stroke="#ffffff" stroke-width="0.9"/>
+    </svg>`,
     custom: `<svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
       <rect x="6.5" y="5.5" width="23" height="27" rx="3.5" fill="#c77815" stroke="#8f5207" stroke-width="1.3"/>
       <rect x="9.5" y="8.5" width="17" height="21" rx="1.5" fill="#ffffff"/>
@@ -117,7 +131,8 @@
         chicagoView: 'play',
         canastaView: 'play',
         yatzyView: 'play',
-        belgiskYatzyView: 'play'
+        belgiskYatzyView: 'play',
+        backgammonView: 'play'
       }
     };
   }
@@ -268,6 +283,10 @@
       ranked = App.getYatzyStandings(match).ranked;
     } else if (match.type === 'belgisk_yatzy') {
       ranked = App.getBelgiskYatzyStandings(match).ranked;
+    } else if (match.type === 'backgammon') {
+      ranked = App.getBackgammonStandings(match).ranked;
+      const stakePart = match.settings?.stake ? ` • Spelar om: ${match.settings.stake}` : '';
+      extra = `Partier: ${match.rounds.length} (Mål: ${match.settings?.targetScore || 7} p)${stakePart}`;
     } else if (match.type === 'custom') {
       ranked = App.getCustomStandings(match).ranked;
       extra = match.settings.winCondition === 'lowest' ? 'Lägst poäng vinner' : 'Högst poäng vinner';
@@ -291,10 +310,20 @@
         lines.push(`${prefix} ${p.name}: ${p.totalMarks}/72 rutor (${p.closedCount}/12 stängda)`);
       } else if (match.type === 'canasta') {
         lines.push(`${prefix} ${p.name}: ${p.score.toLocaleString('sv-SE')} p`);
+      } else if (match.type === 'backgammon') {
+        lines.push(`${prefix} ${p.name}: ${p.score} p (${p.wins} vinster)`);
       } else {
         lines.push(`${prefix} ${p.name}: ${p.score} p`);
       }
     });
+
+    if (match.type === 'backgammon' && match.settings?.stake && ranked.length === 2) {
+      const target = Number(match.settings?.targetScore) || 7;
+      if (ranked[0].score >= target && ranked[0].score !== ranked[1].score) {
+        lines.push('---');
+        lines.push(`🎉 ${ranked[0].name} vann – ${ranked[1].name} står för: ${match.settings.stake}!`);
+      }
+    }
 
     return lines.join('\n');
   };
@@ -348,6 +377,7 @@
       else if (active.type === 'canasta') appEl.innerHTML = App.renderCanastaGame(active);
       else if (active.type === 'yatzy') appEl.innerHTML = App.renderYatzyGame(active);
       else if (active.type === 'belgisk_yatzy') appEl.innerHTML = App.renderBelgiskYatzyGame(active);
+      else if (active.type === 'backgammon') appEl.innerHTML = App.renderBackgammonGame(active);
       else if (active.type === 'custom') appEl.innerHTML = App.renderCustomGame(active);
     }
   };

@@ -76,6 +76,7 @@
   function renderLobbyGameSelectCard() {
     const count = App.state.lobbyPlayers.length;
     const canStartMulti = count >= 2;
+    const canStartBackgammon = count === 2;
     const canStartYatzy = count >= 1;
     const plumpMax = count >= 2 ? App.getPlumpMaxCards(count) : '—';
     const esc = App.esc;
@@ -151,6 +152,18 @@
             <div class="game-tile-desc">6 tärningar • Samla 6 st av varje siffra 1–12.</div>
           </button>
 
+          <button class="game-tile" onclick="window.App.openStartBackgammonModal()" ${!canStartBackgammon ? 'disabled' : ''}>
+            <div class="game-tile-head">
+              <div class="game-icon-box">${icons.backgammon}</div>
+              <div class="game-tile-title">Backgammon</div>
+            </div>
+            <div class="game-tile-desc">
+              ${canStartBackgammon
+                ? '2 spelare • Valfri målpoäng, insats &amp; dubblingskub.'
+                : `Kräver exakt 2 spelare (${count} valda just nu).`}
+            </div>
+          </button>
+
           ${customTiles}
 
           <button class="game-tile" style="border-style:dashed; justify-content:center; align-items:center; text-align:center;" onclick="window.App.openTemplateBuilder()">
@@ -217,6 +230,10 @@
         const top = App.getBelgiskYatzyStandings(m).ranked[0];
         winnerText = top?.name + ' vann (' + top?.totalMarks + '/72 rutor)';
       }
+      else if (m.type === 'backgammon') {
+        const ranked = App.getBackgammonStandings(m).ranked;
+        winnerText = ranked[0]?.name + ' vann (' + (ranked[0]?.score ?? 0) + '–' + (ranked[1]?.score ?? 0) + ')';
+      }
       else if (m.type === 'custom') winnerText = App.getCustomStandings(m).ranked[0]?.name + ' vann (' + App.getCustomStandings(m).ranked[0]?.score + ' p)';
 
       return `
@@ -228,6 +245,7 @@
                 <span class="badge badge-success">🏆 ${App.esc(winnerText)}</span>
               </div>
               <div class="muted" style="margin-top:4px;">Spelare: ${App.esc(m.players.join(', '))}</div>
+              ${m.type === 'backgammon' && m.settings?.stake ? `<div class="muted" style="font-size:13px;">🎁 Spelade om: <strong>${App.esc(m.settings.stake)}</strong></div>` : ''}
               <div class="muted" style="font-size:12px;">${App.formatDate(m.finishedAt || m.updatedAt)}</div>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">

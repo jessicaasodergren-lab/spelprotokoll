@@ -77,7 +77,7 @@
         </div>
         <div style="display:flex; flex-direction:column; gap:10px;">
           <button class="btn btn-primary btn-block" onclick="window.App.copyMatchResult('${match.id}')">📋 Kopiera slutresultat</button>
-          <button class="btn btn-success btn-block" onclick="window.App.finishMatch('${match.id}')">✓ Avsluta & spara i historik</button>
+          <button class="btn btn-success btn-block" onclick="window.App.finishMatch('${match.id}')">✓ Avsluta &amp; spara i historik</button>
           <button class="btn btn-secondary btn-block" onclick="window.App.setPlumpView('table')">Visa hela protokollet</button>
         </div>
       </div>
@@ -181,14 +181,13 @@
             <button class="btn btn-primary" style="flex:1;"
               ${!allBidsEntered || invalidTotalBid ? 'disabled' : ''}
               onclick="window.App.lockPlumpBids()">
-              Lås bud & gå till Stick →
+              Lås bud &amp; gå till Stick →
             </button>
           </div>
         </div>
       `;
     }
 
-    // Stick-fas
     const tricks = round.tricks;
     let playerError = null;
     let enteredCount = 0;
@@ -282,7 +281,7 @@
           <button class="btn btn-success" style="flex:1;"
             ${!canFinishRound ? 'disabled' : ''}
             onclick="window.App.finishPlumpRound()">
-            ✓ Godkänn & avsluta runda
+            ✓ Godkänn &amp; avsluta runda
           </button>
         </div>
       </div>
@@ -346,6 +345,43 @@
     `;
   }
 
+  function renderPlumpRulesTab(match) {
+    const zeroPts = match.settings?.zeroBidPoints ?? 10;
+    const maxC = getPlumpMaxCards(match.players.length);
+    return `
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">📖 Regler – Plump</h3>
+          <span class="badge badge-primary">Max ${maxC} kort</span>
+        </div>
+
+        <div class="info-box">
+          <h4>1. Rundorna</h4>
+          <p>Antal kort börjar på <strong>${maxC}</strong> (högst 10 kort per spelare), går ner till 1, spelas <strong>${match.players.length} gånger med 1 kort</strong> (en gång per givare), och går sedan upp till ${maxC} igen.</p>
+        </div>
+
+        <div class="info-box">
+          <h4>2. Budgivning (Den viktigaste regeln!)</h4>
+          <ul>
+            <li>Spelaren till vänster om given bjuder först; <strong>given bjuder sist</strong>.</li>
+            <li>Varje spelare gissar hur många stick man kommer ta.</li>
+            <li><strong>Obligatorisk regel:</strong> Summan av alla spelares bud får <strong>ALDRIG</strong> bli exakt lika med antalet kort i rundan! Den som bjuder sist får därför ett förbjudet bud.</li>
+          </ul>
+        </div>
+
+        <div class="info-box">
+          <h4>3. Stick &amp; Poäng</h4>
+          <ul>
+            <li>Man måste följa färg om man kan (inga trumf i vanlig Plump).</li>
+            <li><strong>Exakt rätt bud:</strong> Du får <strong>10 + ditt bud</strong> i poäng (just nu ger ett lyckat 0-bud <strong>${zeroPts} p</strong> enligt era inställningar).</li>
+            <li><strong>Fel antal stick:</strong> Du får <strong>0 poäng</strong> och en "plump" i protokollet.</li>
+            <li>Flest poäng efter sista rundan vinner (vid lika vinner den med färst plumpar).</li>
+          </ul>
+        </div>
+      </div>
+    `;
+  }
+
   Object.assign(App, {
     getPlumpMaxCards,
     getPlumpStandings,
@@ -382,13 +418,16 @@
         <div class="tabs">
           <button class="tab-btn ${view === 'play' ? 'active' : ''}" onclick="window.App.setPlumpView('play')">Spela runda</button>
           <button class="tab-btn ${view === 'table' ? 'active' : ''}" onclick="window.App.setPlumpView('table')">Protokoll (${completedCount}/${match.rounds.length})</button>
+          <button class="tab-btn ${view === 'rules' ? 'active' : ''}" onclick="window.App.setPlumpView('rules')">📖 Regler</button>
         </div>
       `;
 
       if (view === 'play') {
         html += allFinished ? renderPlumpFinishedCard(match, standings) : renderPlumpActiveRound(match);
-      } else {
+      } else if (view === 'table') {
         html += renderPlumpProtocolTable(match, standings);
+      } else {
+        html += renderPlumpRulesTab(match);
       }
 
       return html;

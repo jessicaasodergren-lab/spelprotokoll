@@ -233,6 +233,43 @@
     `;
   }
 
+  function renderFlip7RulesTab(match) {
+    const target = Number(match.settings.targetScore) || 200;
+    return `
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">📖 Regler – Flip7</h3>
+          <span class="badge badge-primary">Mål: ${target} p</span>
+        </div>
+
+        <div class="info-box">
+          <h4>1. Så spelas en omgång</h4>
+          <ul>
+            <li>Alla får ett kort var, sedan turas ni om att välja <strong>”Ett kort till”</strong> eller <strong>”Stanna”</strong>.</li>
+            <li><strong>Tjock (dubblett):</strong> Får du ett sifferkort (0–12) som du <em>redan har</em> framför dig åker du ur omgången och får <strong>0 poäng</strong> (om du inte har ett <em>Andra chansen</em>-kort).</li>
+            <li><strong>Frys / Stoppad:</strong> Blir du stoppad av ett Frys-kort måste du stanna direkt, men du <strong>behåller</strong> poängen på de kort du redan har framför dig.</li>
+            <li><strong>Flip 7 (+15 p):</strong> Samlar någon <strong>7 olika sifferkort (0–12)</strong> tar omgången slut direkt för alla, och den spelaren får <strong>+15 bonuspoäng</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="info-box">
+          <h4>2. Poängräkning i rätt ordning</h4>
+          <ul>
+            <li><strong>1.</strong> Räkna ihop summan av dina <strong>sifferkort</strong> (0–12).</li>
+            <li><strong>2.</strong> Har du kortet <strong>×2</strong>? Då dubblas summan av <em>sifferkorten</em> (inte extrakorten).</li>
+            <li><strong>3.</strong> Lägg till dina <strong>extrakort</strong> (+2, +4, +6, +8, +10).</li>
+            <li><strong>4.</strong> Lägg till <strong>+15 p</strong> om du fick Flip 7.</li>
+          </ul>
+        </div>
+
+        <div class="info-box">
+          <h4>3. Vinnare</h4>
+          <p>När någon når minst <strong>${target} poäng</strong> spelas omgången klart och den som har högst totalpoäng vinner!</p>
+        </div>
+      </div>
+    `;
+  }
+
   Object.assign(App, {
     getFlip7Standings,
 
@@ -256,7 +293,7 @@
           ${targetReached ? `
             <div class="alert alert-success flex-between">
               <span>🎉 <strong>${App.esc(leader.name)}</strong> har nått målpoängen (${leader.score} p)!</span>
-              <button class="btn btn-success btn-sm" onclick="window.App.finishMatch('${match.id}')">Avsluta & spara</button>
+              <button class="btn btn-success btn-sm" onclick="window.App.finishMatch('${match.id}')">Avsluta &amp; spara</button>
             </div>
           ` : ''}
 
@@ -276,11 +313,14 @@
 
         <div class="tabs">
           <button class="tab-btn ${view === 'play' ? 'active' : ''}" onclick="window.App.setFlip7View('play')">Ny omgång</button>
-          <button class="tab-btn ${view === 'table' ? 'active' : ''}" onclick="window.App.setFlip7View('table')">Alla omgångar (${match.rounds.length})</button>
+          <button class="tab-btn ${view === 'table' ? 'active' : ''}" onclick="window.App.setFlip7View('table')">Protokoll (${match.rounds.length})</button>
+          <button class="tab-btn ${view === 'rules' ? 'active' : ''}" onclick="window.App.setFlip7View('rules')">📖 Regler</button>
         </div>
       `;
 
-      html += view === 'play' ? renderFlip7NewRoundForm(match) : renderFlip7Table(match, standings);
+      if (view === 'play') html += renderFlip7NewRoundForm(match);
+      else if (view === 'table') html += renderFlip7Table(match, standings);
+      else html += renderFlip7RulesTab(match);
       return html;
     },
 
@@ -379,7 +419,6 @@
       } else {
         d.manualScore = Math.max(0, parseInt(raw, 10) || 0);
       }
-      // Uppdaterar poängbrickan utan att tappa fokus i fältet
       App.render();
       const inputs = document.querySelectorAll('.plump-player-box input[type="number"]');
       if (inputs[idx]) {

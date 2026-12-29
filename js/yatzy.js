@@ -91,15 +91,135 @@
     return { byPlayer: stats, ranked };
   }
 
+  function renderYatzySheetTable(match, standings) {
+    const esc = App.esc;
+    return `
+      <div class="card" style="padding:12px;">
+        <div class="table-scroll">
+          <table class="proto-table">
+            <thead>
+              <tr>
+                <th>Kategori</th>
+                ${match.players.map(p => `<th>${esc(p)}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${YATZY_UPPER.map(cat => `
+                <tr>
+                  <td>${esc(cat.name)} <span class="muted" style="font-size:11px;">(${cat.face * 3})</span></td>
+                  ${match.players.map((_, pIdx) => {
+                    const v = match.sheets[pIdx][cat.id];
+                    const isEmpty = v === null || v === undefined;
+                    const isStruck = !isEmpty && Number(v) === 0;
+                    return `
+                      <td>
+                        <button class="cell-btn ${isEmpty ? 'empty' : (isStruck ? 'struck' : '')}"
+                          onclick="window.App.openYatzyCellModal('${match.id}', ${pIdx}, '${cat.id}')">
+                          ${isEmpty ? '—' : (isStruck ? '0' : v)}
+                        </button>
+                      </td>
+                    `;
+                  }).join('')}
+                </tr>
+              `).join('')}
+
+              <tr class="subsummary-row">
+                <td>Summa (övre)</td>
+                ${standings.byPlayer.map(p => `
+                  <td>
+                    ${p.upperSum}
+                    <span style="font-size:11px; color:${p.pace >= 0 ? 'var(--success)' : 'var(--danger)'};">
+                      (${p.pace >= 0 ? '+' + p.pace : p.pace})
+                    </span>
+                  </td>
+                `).join('')}
+              </tr>
+              <tr class="subsummary-row">
+                <td>Bonus (≥63)</td>
+                ${standings.byPlayer.map(p => `
+                  <td>
+                    ${p.bonus > 0
+                      ? `<span style="color:var(--success);">+50</span>`
+                      : `<span class="muted" style="font-size:11px;">-${p.remainingToBonus} kvar</span>`}
+                  </td>
+                `).join('')}
+              </tr>
+
+              ${YATZY_LOWER.map(cat => `
+                <tr>
+                  <td>${esc(cat.name)}</td>
+                  ${match.players.map((_, pIdx) => {
+                    const v = match.sheets[pIdx][cat.id];
+                    const isEmpty = v === null || v === undefined;
+                    const isStruck = !isEmpty && Number(v) === 0;
+                    return `
+                      <td>
+                        <button class="cell-btn ${isEmpty ? 'empty' : (isStruck ? 'struck' : '')}"
+                          onclick="window.App.openYatzyCellModal('${match.id}', ${pIdx}, '${cat.id}')">
+                          ${isEmpty ? '—' : (isStruck ? '0' : v)}
+                        </button>
+                      </td>
+                    `;
+                  }).join('')}
+                </tr>
+              `).join('')}
+
+              <tr class="summary-row">
+                <td>TOTALT</td>
+                ${standings.byPlayer.map(p => `<td>${p.score} p</td>`).join('')}
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderYatzyRulesTab() {
+    return `
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">📖 Regler – Svenskt Yatzy</h3>
+          <span class="badge badge-primary">5 tärningar • 3 slag</span>
+        </div>
+
+        <div class="info-box">
+          <h4>1. Grundregler</h4>
+          <p>Du slår <strong>5 tärningar</strong> upp till <strong>3 gånger</strong> per tur (sparar valfria tärningar mellan slagen). Efter sista slaget måste du fylla i eller <strong>stryka (0 p)</strong> en ledig ruta i protokollet.</p>
+        </div>
+
+        <div class="info-box">
+          <h4>2. Övre delen &amp; Bonus (+50 p)</h4>
+          <p>Ettor till Sexor: summan av tärningarna med rätt siffra. Om summan av övre delen blir <strong>63 poäng eller mer</strong> (i snitt 3 av varje siffra) får du <strong>+50 p i bonus</strong>!</p>
+        </div>
+
+        <div class="info-box">
+          <h4>3. Undre delen</h4>
+          <ul>
+            <li><strong>Ett par:</strong> Två lika tärningar (max 12 p).</li>
+            <li><strong>Två par:</strong> Två <em>olika</em> par (max 22 p).</li>
+            <li><strong>Tretal / Fyrtal:</strong> 3 resp. 4 lika tärningar (räkna bara de lika tärningarna).</li>
+            <li><strong>Liten stege:</strong> <code>1-2-3-4-5</code> ger <strong>15 p</strong>.</li>
+            <li><strong>Stor stege:</strong> <code>2-3-4-5-6</code> ger <strong>20 p</strong>.</li>
+            <li><strong>Kåk:</strong> Ett tretal + ett annat par (max 28 p).</li>
+            <li><strong>Chans:</strong> Summan av alla 5 tärningarna (max 30 p).</li>
+            <li><strong>Yatzy:</strong> Alla 5 tärningarna lika ger <strong>50 p</strong>!</li>
+          </ul>
+        </div>
+      </div>
+    `;
+  }
+
   Object.assign(App, {
     getYatzyStandings,
 
     renderYatzyGame(match) {
       const standings = getYatzyStandings(match);
       const allComplete = standings.byPlayer.every(p => p.allFilled);
+      const view = App.state.ui.yatzyView || 'play';
       const esc = App.esc;
 
-      return `
+      let html = `
         <div class="card">
           <div class="card-header">
             <h2 class="card-title">🎲 Svenskt Yatzy</h2>
@@ -108,7 +228,7 @@
           ${allComplete ? `
             <div class="alert alert-success flex-between">
               <span>🎉 Alla rutor ifyllda! <strong>${esc(standings.ranked[0].name)}</strong> leder med <strong>${standings.ranked[0].score} p</strong>!</span>
-              <button class="btn btn-success btn-sm" onclick="window.App.finishMatch('${match.id}')">Avsluta & spara</button>
+              <button class="btn btn-success btn-sm" onclick="window.App.finishMatch('${match.id}')">Avsluta &amp; spara</button>
             </div>
           ` : ''}
           <div class="leaderboard-grid">
@@ -128,85 +248,20 @@
           </div>
         </div>
 
-        <div class="card" style="padding:12px;">
-          <div class="table-scroll">
-            <table class="proto-table">
-              <thead>
-                <tr>
-                  <th>Kategori</th>
-                  ${match.players.map(p => `<th>${esc(p)}</th>`).join('')}
-                </tr>
-              </thead>
-              <tbody>
-                ${YATZY_UPPER.map(cat => `
-                  <tr>
-                    <td>${esc(cat.name)} <span class="muted" style="font-size:11px;">(${cat.face * 3})</span></td>
-                    ${match.players.map((_, pIdx) => {
-                      const v = match.sheets[pIdx][cat.id];
-                      const isEmpty = v === null || v === undefined;
-                      const isStruck = !isEmpty && Number(v) === 0;
-                      return `
-                        <td>
-                          <button class="cell-btn ${isEmpty ? 'empty' : (isStruck ? 'struck' : '')}"
-                            onclick="window.App.openYatzyCellModal('${match.id}', ${pIdx}, '${cat.id}')">
-                            ${isEmpty ? '—' : (isStruck ? '0' : v)}
-                          </button>
-                        </td>
-                      `;
-                    }).join('')}
-                  </tr>
-                `).join('')}
-
-                <tr class="subsummary-row">
-                  <td>Summa (övre)</td>
-                  ${standings.byPlayer.map(p => `
-                    <td>
-                      ${p.upperSum}
-                      <span style="font-size:11px; color:${p.pace >= 0 ? 'var(--success)' : 'var(--danger)'};">
-                        (${p.pace >= 0 ? '+' + p.pace : p.pace})
-                      </span>
-                    </td>
-                  `).join('')}
-                </tr>
-                <tr class="subsummary-row">
-                  <td>Bonus (≥63)</td>
-                  ${standings.byPlayer.map(p => `
-                    <td>
-                      ${p.bonus > 0
-                        ? `<span style="color:var(--success);">+50</span>`
-                        : `<span class="muted" style="font-size:11px;">-${p.remainingToBonus} kvar</span>`}
-                    </td>
-                  `).join('')}
-                </tr>
-
-                ${YATZY_LOWER.map(cat => `
-                  <tr>
-                    <td>${esc(cat.name)}</td>
-                    ${match.players.map((_, pIdx) => {
-                      const v = match.sheets[pIdx][cat.id];
-                      const isEmpty = v === null || v === undefined;
-                      const isStruck = !isEmpty && Number(v) === 0;
-                      return `
-                        <td>
-                          <button class="cell-btn ${isEmpty ? 'empty' : (isStruck ? 'struck' : '')}"
-                            onclick="window.App.openYatzyCellModal('${match.id}', ${pIdx}, '${cat.id}')">
-                            ${isEmpty ? '—' : (isStruck ? '0' : v)}
-                          </button>
-                        </td>
-                      `;
-                    }).join('')}
-                  </tr>
-                `).join('')}
-
-                <tr class="summary-row">
-                  <td>TOTALT</td>
-                  ${standings.byPlayer.map(p => `<td>${p.score} p</td>`).join('')}
-                </tr>
-              </tbody>
-            </table>
-          </div>
+        <div class="tabs">
+          <button class="tab-btn ${view === 'play' ? 'active' : ''}" onclick="window.App.setYatzyView('play')">Protokoll</button>
+          <button class="tab-btn ${view === 'rules' ? 'active' : ''}" onclick="window.App.setYatzyView('rules')">📖 Regler</button>
         </div>
       `;
+
+      html += view === 'play' ? renderYatzySheetTable(match, standings) : renderYatzyRulesTab();
+      return html;
+    },
+
+    setYatzyView(v) {
+      App.state.ui.yatzyView = v;
+      App.saveState();
+      App.render();
     },
 
     startYatzyGame() {
@@ -214,6 +269,7 @@
       const match = createYatzyMatch(App.state.lobbyPlayers);
       App.state.ongoingMatches.unshift(match);
       App.state.activeMatchId = match.id;
+      App.state.ui.yatzyView = 'play';
       App.saveState();
       App.render();
     },

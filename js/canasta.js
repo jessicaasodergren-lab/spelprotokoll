@@ -368,7 +368,7 @@
           <div class="card-header">
             <h2 class="card-title">📚 Kanasta (Mål: ${target.toLocaleString('sv-SE')} p)</h2>
             <div style="display:flex; gap:6px;">
-              <button class="btn btn-secondary btn-xs" onclick="window.App.openCanastaSettingsModal('${match.id}')">⚙ Regler</button>
+              <button class="btn btn-secondary btn-xs" onclick="window.App.openCanastaSettingsModal('${match.id}')">⚙ Husegler</button>
               <button class="btn btn-danger-soft btn-xs" onclick="window.App.confirmFinishEarly('${match.id}')">Avsluta</button>
             </div>
           </div>

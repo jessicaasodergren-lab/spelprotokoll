@@ -285,7 +285,7 @@
           <div class="card-header">
             <h2 class="card-title">🏆 Ställning (Mål: ${target} p)</h2>
             <div style="display:flex; gap:6px;">
-              <button class="btn btn-secondary btn-xs" onclick="window.App.openFlip7TargetModal('${match.id}')">Ändra mål</button>
+              <button class="btn btn-secondary btn-xs" onclick="window.App.openFlip7TargetModal('${match.id}')">⚙ Ändra</button>
               <button class="btn btn-danger-soft btn-xs" onclick="window.App.confirmFinishEarly('${match.id}')">Avsluta</button>
             </div>
           </div>

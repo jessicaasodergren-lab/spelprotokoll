@@ -177,6 +177,69 @@
     }
   };
 
+  let wakeLockSentinel = null;
+  let wakeLockWanted = false;
+
+  async function acquireWakeLock(silent = false) {
+    if (!('wakeLock' in navigator)) {
+      if (!silent) App.showToast('Din webbläsare stöder tyvärr inte skärmlås.');
+      wakeLockWanted = false;
+      return false;
+    }
+    try {
+      wakeLockSentinel = await navigator.wakeLock.request('screen');
+      wakeLockSentinel.addEventListener('release', () => {
+        wakeLockSentinel = null;
+      });
+      return true;
+    } catch (err) {
+      wakeLockSentinel = null;
+      wakeLockWanted = false;
+      if (!silent) {
+        App.showToast('Kunde inte låsa skärmen här (t.ex. strömsparläge eller förhandsvisning).');
+      }
+      return false;
+    }
+  }
+
+  function releaseWakeLock(resetWanted = true) {
+    if (resetWanted) wakeLockWanted = false;
+    if (wakeLockSentinel) {
+      const s = wakeLockSentinel;
+      wakeLockSentinel = null;
+      try { s.release(); } catch (_) {}
+    }
+  }
+
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState === 'visible' && wakeLockWanted && !wakeLockSentinel && App.getActiveMatch()) {
+      await acquireWakeLock(true);
+      App.render();
+    }
+  });
+
+  function renderWakeLockBar() {
+    const on = wakeLockWanted;
+    return `
+      <button type="button" class="wake-bar ${on ? 'active' : ''}" onclick="window.App.toggleWakeLock()" aria-pressed="${on ? 'true' : 'false'}">
+        <span class="wake-bar-left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/><path d="M12 20v2"/>
+            <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+            <path d="M2 12h2"/><path d="M20 12h2"/>
+            <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <span>
+            <strong>${on ? 'Skärmen hålls tänd' : 'Håll skärmen vaken'}</strong>
+            <!--<small>${on ? 'Tryck för att stänga av' : 'Förhindrar att skärmen släcks'}</small>-->
+          </span>
+        </span>
+        <span class="wake-switch" aria-hidden="true"><span class="wake-switch-knob"></span></span>
+      </button>
+    `;
+  }
+
   let toastTimer = null;
   App.showToast = function (msg) {
     const el = document.getElementById('toast');
@@ -350,6 +413,7 @@
     const appEl = document.getElementById('app');
 
     if (!active) {
+      releaseWakeLock(true);
       headerTitle.textContent = 'Spelprotokoll';
       headerSub.textContent = 'Spelbord & spelglädje';
       headerActions.innerHTML = `
@@ -371,18 +435,33 @@
         <button class="btn btn-header" onclick="window.App.goToLobby()">Lobby</button>
       `;
 
-      if (active.type === 'plump') appEl.innerHTML = App.renderPlumpGame(active);
-      else if (active.type === 'flip7') appEl.innerHTML = App.renderFlip7Game(active);
-      else if (active.type === 'chicago') appEl.innerHTML = App.renderChicagoGame(active);
-      else if (active.type === 'canasta') appEl.innerHTML = App.renderCanastaGame(active);
-      else if (active.type === 'yatzy') appEl.innerHTML = App.renderYatzyGame(active);
-      else if (active.type === 'belgisk_yatzy') appEl.innerHTML = App.renderBelgiskYatzyGame(active);
-      else if (active.type === 'backgammon') appEl.innerHTML = App.renderBackgammonGame(active);
-      else if (active.type === 'custom') appEl.innerHTML = App.renderCustomGame(active);
+      let gameHtml = '';
+      if (active.type === 'plump') gameHtml = App.renderPlumpGame(active);
+      else if (active.type === 'flip7') gameHtml = App.renderFlip7Game(active);
+      else if (active.type === 'chicago') gameHtml = App.renderChicagoGame(active);
+      else if (active.type === 'canasta') gameHtml = App.renderCanastaGame(active);
+      else if (active.type === 'yatzy') gameHtml = App.renderYatzyGame(active);
+      else if (active.type === 'belgisk_yatzy') gameHtml = App.renderBelgiskYatzyGame(active);
+      else if (active.type === 'backgammon') gameHtml = App.renderBackgammonGame(active);
+      else if (active.type === 'custom') gameHtml = App.renderCustomGame(active);
+
+      appEl.innerHTML = renderWakeLockBar() + gameHtml;
     }
   };
 
   Object.assign(App, {
+    async toggleWakeLock() {
+      if (wakeLockWanted) {
+        releaseWakeLock(true);
+        App.showToast('Skärmlåset avstängt');
+        App.render();
+      } else {
+        wakeLockWanted = true;
+        const ok = await acquireWakeLock(false);
+        if (ok) App.showToast('☀️ Skärmen hålls tänd medan ni spelar!');
+        App.render();
+      }
+    },
     setLobbyTab(tab) {
       App.state.ui.lobbyTab = tab;
       App.saveState();

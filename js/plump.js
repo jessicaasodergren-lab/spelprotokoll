@@ -398,7 +398,8 @@
             <h2 class="card-title">🏆 Live-topplista</h2>
             <div style="display:flex; gap:6px; align-items:center;">
               <span class="badge badge-primary">Runda ${Math.min(match.currentRoundIndex + 1, match.rounds.length)}/${match.rounds.length}</span>
-              <button class="btn btn-secondary btn-xs" onclick="window.App.openPlumpSettingsModal('${match.id}')">⚙ Regler</button>
+              <button class="btn btn-secondary btn-xs" onclick="window.App.openPlumpSettingsModal('${match.id}')">⚙ Husregler</button>
+              <button class="btn btn-danger-soft btn-xs" onclick="window.App.confirmFinishEarly('${match.id}')">Avsluta</button>
             </div>
           </div>
           <div class="leaderboard-grid">

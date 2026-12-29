@@ -174,7 +174,6 @@
     const chicagoEvents = events.filter(e => e.slot === 'chicago');
     const hasChicagoWin = chicagoEvents.some(e => e.isChicagoWin);
 
-    // Om Steg 3A är färdigt (antingen Sistan vald, eller vinst i Chicago) -> fäll ihop snyggt
     if (hasChicagoWin || (sistanEv && !chicagoExpanded)) {
       const parts = [];
       chicagoEvents.forEach(ev => {
@@ -325,7 +324,7 @@
         ${renderExtraBlock(match)}
 
         <button class="btn btn-primary btn-block" onclick="window.App.finishChicagoRound('${match.id}')">
-          ✓ Spara Giv ${givNumber} & gå till nästa →
+          ✓ Spara Giv ${givNumber} &amp; gå till nästa →
         </button>
       </div>
     `;
@@ -382,6 +381,52 @@
     `;
   }
 
+  function renderChicagoRulesTab(match) {
+    const s = match.settings || {};
+    const target = Number(s.targetScore) || 52;
+    const buyStop = Number(s.buyStop) || 0;
+    const fkPts = Number(s.fourKindPoints) || 7;
+    const sfPts = Number(s.straightFlushPoints) || 8;
+
+    return `
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">📖 Regler – Chicago</h3>
+          <span class="badge badge-primary">Mål: ${target} p</span>
+        </div>
+
+        <div class="info-box">
+          <h4>1. En giv i 3 steg</h4>
+          <ul>
+            <li>Alla får 5 kort.</li>
+            <li><strong>1:a köpet:</strong> Byt kort – den med bäst pokerhand får pokerpoäng.</li>
+            <li><strong>2:a köpet:</strong> Byt kort igen – bäst pokerhand får pokerpoäng.</li>
+            <li><strong>3:e köpet &amp; stickspelet:</strong> Byt kort en sista gång, spela sedan ut de 5 korten om stick (måste följa färg, högst kort vinner sticket). Den som tar <strong>sista sticket ("Sistan")</strong> får <strong>+5 p</strong>. Efter sticken får den med bäst hand pokerpoäng för 3:e köpet!</li>
+          </ul>
+        </div>
+
+        <div class="info-box">
+          <h4>2. Pokerpoäng</h4>
+          <ul>
+            <li><strong>Par:</strong> 1 p • <strong>Två par:</strong> 2 p • <strong>Triss:</strong> 3 p</li>
+            <li><strong>Stege:</strong> 4 p • <strong>Färg:</strong> 5 p • <strong>Kåk:</strong> 6 p</li>
+            <li><strong>Fyrtal:</strong> ${fkPts} p${s.fourKindResetsOthers ? ' <em>(nollar övriga spelare!)</em>' : ''}</li>
+            <li><strong>Färgstege:</strong> ${sfPts} p • <strong>Royal Straight Flush:</strong> 52 p (vinst direkt!)</li>
+          </ul>
+        </div>
+
+        <div class="info-box">
+          <h4>3. Chicago &amp; Köpstopp</h4>
+          <ul>
+            <li><strong>Chicago:</strong> Den som vågar ropa <em>"Chicago!"</em> före stickspelet måste ta alla 5 sticken. Lyckas det ger det <strong>+15 p</strong>; misslyckas det blir det <strong>−15 p</strong>.</li>
+            <li><strong>Köpstopp:</strong> ${buyStop > 0 ? `Vid <strong>${buyStop} poäng</strong> eller mer får spelaren inte byta kort längre i resten av matchen.` : 'Avstängt enligt era inställningar.'}</li>
+            <li>Först till <strong>${target} poäng</strong> vinner!</li>
+          </ul>
+        </div>
+      </div>
+    `;
+  }
+
   Object.assign(App, {
     getChicagoStandings,
 
@@ -407,7 +452,7 @@
           ${targetReached ? `
             <div class="alert alert-success flex-between">
               <span>🎉 <strong>${esc(leader.name)}</strong> har nått ${target} poäng (${leader.score} p)!</span>
-              <button class="btn btn-success btn-sm" onclick="window.App.finishMatch('${match.id}')">Avsluta & spara</button>
+              <button class="btn btn-success btn-sm" onclick="window.App.finishMatch('${match.id}')">Avsluta &amp; spara</button>
             </div>
           ` : ''}
 
@@ -436,10 +481,14 @@
         <div class="tabs">
           <button class="tab-btn ${view === 'play' ? 'active' : ''}" onclick="window.App.setChicagoView('play')">Spela giv ${match.rounds.length + 1}</button>
           <button class="tab-btn ${view === 'table' ? 'active' : ''}" onclick="window.App.setChicagoView('table')">Protokoll (${match.rounds.length})</button>
+          <button class="tab-btn ${view === 'rules' ? 'active' : ''}" onclick="window.App.setChicagoView('rules')">📖 Regler</button>
         </div>
       `;
 
-      html += view === 'play' ? renderChicagoActiveRound(match, standings) : renderChicagoProtocolTable(match, standings);
+      if (view === 'play') html += renderChicagoActiveRound(match, standings);
+      else if (view === 'table') html += renderChicagoProtocolTable(match, standings);
+      else html += renderChicagoRulesTab(match);
+
       return html;
     },
 

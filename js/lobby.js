@@ -274,13 +274,13 @@
       const historyCount = App.state.history.length;
 
       let html = `
-        <div class="tabs">
-          <button class="tab-btn ${tab === 'new' ? 'active' : ''}" onclick="window.App.setLobbyTab('new')">Nytt spel</button>
-          <button class="tab-btn ${tab === 'ongoing' ? 'active' : ''}" onclick="window.App.setLobbyTab('ongoing')">Pågående ${ongoingCount ? `(${ongoingCount})` : ''}</button>
-          <button class="tab-btn ${tab === 'history' ? 'active' : ''}" onclick="window.App.setLobbyTab('history')">Historik ${historyCount ? `(${historyCount})` : ''}</button>
-          <button class="tab-btn ${tab === 'templates' ? 'active' : ''}" onclick="window.App.setLobbyTab('templates')">Egna spel</button>
-        </div>
-      `;
+      <div class="tabs">
+        <button class="tab-btn ${tab === 'new' ? 'active' : ''}" onclick="window.App.setLobbyTab('new')"><span>Nytt spel</span></button>
+        <button class="tab-btn ${tab === 'ongoing' ? 'active' : ''}" onclick="window.App.setLobbyTab('ongoing')"><span>Pågående</span>${ongoingCount ? `<span class="tab-count num">${ongoingCount}</span>` : ''}</button>
+        <button class="tab-btn ${tab === 'history' ? 'active' : ''}" onclick="window.App.setLobbyTab('history')"><span>Historik</span>${historyCount ? `<span class="tab-count num">${historyCount}</span>` : ''}</button>
+        <button class="tab-btn ${tab === 'templates' ? 'active' : ''}" onclick="window.App.setLobbyTab('templates')"><span>Egna spel</span></button>
+      </div>
+    `;
 
       if (tab === 'new') {
         if (ongoingCount > 0) {

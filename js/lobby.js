@@ -77,6 +77,7 @@
     const count = App.state.lobbyPlayers.length;
     const canStartMulti = count >= 2;
     const canStartBackgammon = count === 2;
+    const canStartKasino = count >= 2 && count <= 4;
     const canStartYatzy = count >= 1;
     const plumpMax = count >= 2 ? App.getPlumpMaxCards(count) : '—';
     const esc = App.esc;
@@ -164,6 +165,18 @@
             </div>
           </button>
 
+          <button class="game-tile" onclick="window.App.openStartKasinoModal()" ${!canStartKasino ? 'disabled' : ''}>
+            <div class="game-tile-head">
+              <div class="game-icon-box">${icons.kasino}</div>
+              <div class="game-tile-title">Kasino</div>
+            </div>
+            <div class="game-tile-desc">
+              ${canStartKasino
+                ? 'Vanlig &amp; Avig • Storan, Lillan, Ess &amp; Tabbar till 21 p.'
+                : `Kräver 2–4 spelare (${count} valda just nu).`}
+            </div>
+          </button>
+
           ${customTiles}
 
           <button class="game-tile" style="border-style:dashed; justify-content:center; align-items:center; text-align:center;" onclick="window.App.openTemplateBuilder()">
@@ -233,6 +246,10 @@
       else if (m.type === 'backgammon') {
         const ranked = App.getBackgammonStandings(m).ranked;
         winnerText = ranked[0]?.name + ' vann (' + (ranked[0]?.score ?? 0) + '–' + (ranked[1]?.score ?? 0) + ')';
+      }
+      else if (m.type === 'kasino') {
+        const ranked = App.getKasinoStandings(m).ranked;
+        winnerText = ranked[0]?.name + ' vann (' + (ranked[0]?.score ?? 0) + ' p)';
       }
       else if (m.type === 'custom') winnerText = App.getCustomStandings(m).ranked[0]?.name + ' vann (' + App.getCustomStandings(m).ranked[0]?.score + ' p)';
 

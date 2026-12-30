@@ -80,6 +80,17 @@
       <circle cx="8.8" cy="25.2" r="2.7" fill="#ffffff" stroke="#2c3530" stroke-width="1.1"/>
       <circle cx="27.2" cy="10.8" r="2.7" fill="#1b221e" stroke="#ffffff" stroke-width="0.9"/>
     </svg>`,
+    kasino: `<svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <g transform="rotate(-9 13 18)">
+        <rect x="4.5" y="5" width="16.5" height="23" rx="3" fill="#ffffff" stroke="#c53030" stroke-width="1.5"/>
+        <polygon points="12.75,11 17,16.5 12.75,22 8.5,16.5" fill="#c53030"/>
+      </g>
+      <g transform="rotate(9 23 18)">
+        <rect x="15" y="5.5" width="16.5" height="23" rx="3" fill="#fffdf8" stroke="#1b4d3e" stroke-width="1.6"/>
+        <path d="M23.25 11.5 C23.25 11.5 19 15.2 19 17.8 C19 19.4 20.3 20.3 21.5 20.3 C22.3 20.3 22.9 19.9 23.25 19.3 C23.6 19.9 24.2 20.3 25 20.3 C26.2 20.3 27.5 19.4 27.5 17.8 C27.5 15.2 23.25 11.5 23.25 11.5 Z" fill="#1b221e"/>
+        <path d="M23.25 18.6 L21.4 22.2 L25.1 22.2 Z" fill="#1b221e"/>
+      </g>
+    </svg>`,
     custom: `<svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
       <rect x="6.5" y="5.5" width="23" height="27" rx="3.5" fill="#c77815" stroke="#8f5207" stroke-width="1.3"/>
       <rect x="9.5" y="8.5" width="17" height="21" rx="1.5" fill="#ffffff"/>
@@ -132,7 +143,8 @@
         canastaView: 'play',
         yatzyView: 'play',
         belgiskYatzyView: 'play',
-        backgammonView: 'play'
+        backgammonView: 'play',
+        kasinoView: 'play'
       }
     };
   }
@@ -315,7 +327,7 @@
     const url = App.getAppUrl();
     if (navigator.share) {
       navigator.share({
-        title: 'Spelprotokoll – Spelbord & spelglädje',
+        title: 'Ditt digitala spelblock',
         text: 'Här är appen vi använder för att föra spelprotokoll:',
         url
       }).catch((err) => {
@@ -350,6 +362,10 @@
       ranked = App.getBackgammonStandings(match).ranked;
       const stakePart = match.settings?.stake ? ` • Spelar om: ${match.settings.stake}` : '';
       extra = `Partier: ${match.rounds.length} (Mål: ${match.settings?.targetScore || 7} p)${stakePart}`;
+    } else if (match.type === 'kasino') {
+      ranked = App.getKasinoStandings(match).ranked;
+      const modeLabel = match.settings?.variant === 'avig' ? 'Avig Kasino (lägst vinner)' : 'Vanlig Kasino (högst vinner)';
+      extra = `${modeLabel} • Givar: ${match.rounds.length} (Mål: ${match.settings?.targetScore || 21} p)`;
     } else if (match.type === 'custom') {
       ranked = App.getCustomStandings(match).ranked;
       extra = match.settings.winCondition === 'lowest' ? 'Lägst poäng vinner' : 'Högst poäng vinner';
@@ -415,7 +431,7 @@
     if (!active) {
       releaseWakeLock(true);
       headerTitle.textContent = 'Spelprotokoll';
-      headerSub.textContent = 'Spelbord & spelglädje';
+      headerSub.textContent = 'Ditt digitala spelblock';
       headerActions.innerHTML = `
         <button class="btn btn-header btn-header-icon" onclick="window.App.openInfoModal()" title="Om appen, dela & lägg på hemskärmen" aria-label="Om appen">
           ${App.icons.info}
@@ -443,6 +459,7 @@
       else if (active.type === 'yatzy') gameHtml = App.renderYatzyGame(active);
       else if (active.type === 'belgisk_yatzy') gameHtml = App.renderBelgiskYatzyGame(active);
       else if (active.type === 'backgammon') gameHtml = App.renderBackgammonGame(active);
+      else if (active.type === 'kasino') gameHtml = App.renderKasinoGame(active);
       else if (active.type === 'custom') gameHtml = App.renderCustomGame(active);
 
       appEl.innerHTML = renderWakeLockBar() + gameHtml;
@@ -575,9 +592,12 @@
         </div>
 
         <div class="info-box">
-          <h4>Spelbord &amp; spelglädje</h4>
-          <p>En enkel, reklamfri app för att slippa papper och penna under spelkvällen. Appen är skapad av en spelglad lekman med hjälp av AI – säg till om ni kör med någon egen husregel som borde läggas till!</p>
-        </div>
+          <h4>Ditt digitala spelblock</h4>
+          <p>En enkel, reklamfri app för att slippa papper och penna under spelkvällen. Framtagen av spelglad lekman för <strong>JessLab</strong> i samarbete med AI – gratis, enkel och utan garantier. </p>
+          <p style="margin-top:8px;">
+          Hittat ett fel eller saknar du ett spel eller en husregel? Mejla gärna
+          <a href="mailto:jessicaasodergre.lab@gmail.com?subject=Spelprotokoll" style="color:var(--primary); font-weight:600; text-decoration:underline;">JessLab</a>!</p>
+          </div>
 
         <div class="info-box">
           <h4>Var sparas mina spel och spelare?</h4>

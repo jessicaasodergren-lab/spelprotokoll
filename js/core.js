@@ -594,7 +594,7 @@
         <div class="info-box">
           <h4>Ditt digitala spelblock</h4>
           <p>En enkel, reklamfri app för att slippa papper och penna under spelkvällen. Framtagen av spelglad lekman för <strong>JessLab</strong> i samarbete med AI – gratis, enkel och utan garantier. </p>
-          <p style="margin-top:8px;">
+          <p style="margin-top:8px;"> 
           Hittat ett fel eller saknar du ett spel eller en husregel? Mejla gärna
           <a href="mailto:jessicaasodergren.lab@gmail.com?subject=Spelprotokoll" style="color:var(--primary); font-weight:600; text-decoration:underline;">JessLab</a>!</p>
           </div>

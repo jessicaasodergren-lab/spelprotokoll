@@ -997,3 +997,8 @@ table.proto-table tr.subsummary-row td:first-child { background: #f7f3eb; }
 .wake-bar.active .wake-switch-knob {
   transform: translateX(20px);
 }
+
+.wake-bar.paused {
+  border-color: var(--accent);
+  background: #fffcf6;
+}

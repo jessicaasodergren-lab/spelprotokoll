@@ -191,6 +191,30 @@
 
   let wakeLockSentinel = null;
   let wakeLockWanted = false;
+  let wakeLockBusy = false;
+
+  function getWakeLockBarAttrs() {
+    const active = wakeLockWanted && !!wakeLockSentinel;
+    const paused = wakeLockWanted && !wakeLockSentinel;
+    return {
+      active,
+      paused,
+      cls: `wake-bar${active ? ' active' : (paused ? ' paused' : '')}`,
+      title: active
+        ? 'Skärmen hålls tänd'
+        : (paused ? 'Skärmlås pausat – tryck för att slå på' : 'Håll skärmen vaken')
+    };
+  }
+
+  function updateWakeLockBarUI() {
+    const bar = document.getElementById('wakeBar');
+    const titleEl = document.getElementById('wakeBarTitle');
+    if (!bar || !titleEl) return;
+    const s = getWakeLockBarAttrs();
+    bar.className = s.cls;
+    bar.setAttribute('aria-pressed', s.active ? 'true' : 'false');
+    titleEl.textContent = s.title;
+  }
 
   async function acquireWakeLock(silent = false) {
     if (!('wakeLock' in navigator)) {
@@ -198,19 +222,27 @@
       wakeLockWanted = false;
       return false;
     }
+    if (wakeLockBusy) return !!wakeLockSentinel;
+    wakeLockBusy = true;
     try {
-      wakeLockSentinel = await navigator.wakeLock.request('screen');
-      wakeLockSentinel.addEventListener('release', () => {
-        wakeLockSentinel = null;
+      const sentinel = await navigator.wakeLock.request('screen');
+      wakeLockSentinel = sentinel;
+      sentinel.addEventListener('release', () => {
+        if (wakeLockSentinel === sentinel) {
+          wakeLockSentinel = null;
+          updateWakeLockBarUI();
+        }
       });
       return true;
     } catch (err) {
       wakeLockSentinel = null;
-      wakeLockWanted = false;
       if (!silent) {
-        App.showToast('Kunde inte låsa skärmen här (t.ex. strömsparläge eller förhandsvisning).');
+        wakeLockWanted = false;
+        App.showToast('Kunde inte låsa skärmen här (t.ex. strömsparläge på).');
       }
       return false;
+    } finally {
+      wakeLockBusy = false;
     }
   }
 
@@ -223,17 +255,29 @@
     }
   }
 
-  document.addEventListener('visibilitychange', async () => {
+  document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && wakeLockWanted && !wakeLockSentinel && App.getActiveMatch()) {
+      setTimeout(async () => {
+        if (document.visibilityState === 'visible' && wakeLockWanted && !wakeLockSentinel && App.getActiveMatch()) {
+          await acquireWakeLock(true);
+          updateWakeLockBarUI();
+        }
+      }, 300);
+    }
+  });
+
+  document.addEventListener('click', async (e) => {
+    if (e.target && e.target.closest && e.target.closest('#wakeBar')) return;
+    if (wakeLockWanted && !wakeLockSentinel && !wakeLockBusy && App.getActiveMatch()) {
       await acquireWakeLock(true);
-      App.render();
+      updateWakeLockBarUI();
     }
   });
 
   function renderWakeLockBar() {
-    const on = wakeLockWanted;
+    const s = getWakeLockBarAttrs();
     return `
-      <button type="button" class="wake-bar ${on ? 'active' : ''}" onclick="window.App.toggleWakeLock()" aria-pressed="${on ? 'true' : 'false'}">
+      <button type="button" id="wakeBar" class="${s.cls}" onclick="window.App.toggleWakeLock()" aria-pressed="${s.active ? 'true' : 'false'}">
         <span class="wake-bar-left">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"/>
@@ -243,8 +287,7 @@
             <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
           </svg>
           <span>
-            <strong>${on ? 'Skärmen hålls tänd' : 'Håll skärmen vaken'}</strong>
-            <!--<small>${on ? 'Tryck för att stänga av' : 'Förhindrar att skärmen släcks'}</small>-->
+            <strong id="wakeBarTitle">${s.title}</strong>
           </span>
         </span>
         <span class="wake-switch" aria-hidden="true"><span class="wake-switch-knob"></span></span>
@@ -468,15 +511,15 @@
 
   Object.assign(App, {
     async toggleWakeLock() {
-      if (wakeLockWanted) {
+      if (wakeLockWanted && wakeLockSentinel) {
         releaseWakeLock(true);
         App.showToast('Skärmlåset avstängt');
-        App.render();
+        updateWakeLockBarUI();
       } else {
         wakeLockWanted = true;
         const ok = await acquireWakeLock(false);
         if (ok) App.showToast('☀️ Skärmen hålls tänd medan ni spelar!');
-        App.render();
+        updateWakeLockBarUI();
       }
     },
     setLobbyTab(tab) {

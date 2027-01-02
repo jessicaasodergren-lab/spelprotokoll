@@ -49,6 +49,11 @@
     }
   }
 
+  function getExactDealCount(match, idx) {
+    if (!match || !Array.isArray(match.pendingExactDeals)) return 0;
+    return Math.max(0, Number(match.pendingExactDeals[idx]) || 0);
+  }
+
   function getOpeningRequirement(score, mode = '21k') {
     const cfg = THRESHOLD_MODES[mode] || THRESHOLD_MODES['21k'];
     for (const s of cfg.steps) {
@@ -57,21 +62,23 @@
     return 50;
   }
 
-  function calcCanastaDraft(d) {
+  function calcCanastaDraft(d, exactCount = 0) {
     const bookBonus = (d.redCanasta * 500) + (d.blackCanasta * 300) + (d.wildCanasta * 1500) + (d.sevensCanasta * 2500);
     const hasFullBook = d.redCanasta >= 1 && d.blackCanasta >= 1 && d.wildCanasta >= 1 && d.sevensCanasta >= 1;
     const outBonus = d.wentOut ? 200 : 0;
     const redThreeBonus = d.redThreesPlus * 100;
+    const exactDealBonus = Math.max(0, Number(exactCount) || 0) * 100;
     const plusCards = Math.max(0, Number(d.tableCardPts) || 0);
     const minusThrees = d.threesMinus * 100;
     const minusCards = Math.max(0, Number(d.handCardPts) || 0);
 
-    const total = bookBonus + outBonus + redThreeBonus + plusCards - minusThrees - minusCards;
+    const total = bookBonus + outBonus + redThreeBonus + exactDealBonus + plusCards - minusThrees - minusCards;
     return {
       bookBonus,
       hasFullBook,
       outBonus,
       redThreeBonus,
+      exactDealBonus,
       plusCards,
       minusThrees,
       minusCards,
@@ -80,9 +87,10 @@
   }
 
   function formatDraftBreakdown(c) {
-    const plus = c.bookBonus + c.outBonus + c.redThreeBonus + c.plusCards;
+    const plus = c.bookBonus + c.outBonus + c.redThreeBonus + c.exactDealBonus + c.plusCards;
     const minus = c.minusThrees + c.minusCards;
-    return `Bonus/utlagda: +${plus} p • Avdrag hand: −${minus} p`;
+    const exactPart = c.exactDealBonus > 0 ? ` (inkl. +${c.exactDealBonus} utdelning)` : '';
+    return `Bonus/utlagda: +${plus.toLocaleString('sv-SE')} p${exactPart} • Avdrag hand: −${minus.toLocaleString('sv-SE')} p`;
   }
 
   function createCanastaMatch(competitors, settings, meta) {
@@ -101,6 +109,7 @@
         originalPlayerCount: competitors.length,
         isPairs: false
       }, meta || {}),
+      pendingExactDeals: Array(competitors.length).fill(0),
       rounds: []
     };
   }
@@ -173,17 +182,47 @@
           ${isThree ? `<span class="badge badge-accent">3 spelare: 5 st 7:or</span>` : ''}
         </div>
 
+        <div class="plump-player-box" style="background:#fffcf6; border-color:var(--accent);">
+          <div style="margin-bottom:8px;">
+            <div style="font-weight:700; font-size:14px;">🎯 Exakt utdelning (+100 p)</div>
+            <div class="muted" style="font-size:12px;">Tryck direkt när ni höftat rätt antal kort till 15- eller 11-högen – sparas under omgången.</div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:8px;">
+            ${match.players.map((name, idx) => {
+              const cnt = getExactDealCount(match, idx);
+              return `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; background:#fff; border:1.5px solid ${cnt > 0 ? 'var(--success)' : 'var(--border)'}; border-radius:8px; padding:6px 8px;">
+                  <div style="min-width:0;">
+                    <div style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(name)}</div>
+                    <div style="font-size:11px; font-weight:700; color:${cnt > 0 ? 'var(--success)' : 'var(--text-muted)'};">
+                      ${cnt > 0 ? `+${cnt * 100} p (${cnt}×)` : '0 p'}
+                    </div>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+                    <button type="button" class="btn btn-secondary btn-xs" style="min-width:30px; min-height:32px; padding:0;"
+                      onclick="window.App.stepCanastaExactDeal('${match.id}', ${idx}, -1)" ${cnt <= 0 ? 'disabled' : ''}>−</button>
+                    <button type="button" class="btn ${cnt > 0 ? 'btn-success' : 'btn-primary'} btn-xs" style="min-height:32px; padding:0 8px;"
+                      onclick="window.App.stepCanastaExactDeal('${match.id}', ${idx}, 1)">+100</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
         ${match.players.map((name, idx) => {
           const d = canastaDraft.players[idx];
-          const calc = calcCanastaDraft(d);
+          const exactCnt = getExactDealCount(match, idx);
+          const calc = calcCanastaDraft(d, exactCnt);
           const sign = calc.total >= 0 ? '+' : '';
 
           return `
             <div class="plump-player-box">
               <div class="plump-player-head">
-                <div>
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
                   <strong style="font-size:17px;">${esc(name)}</strong>
-                  ${calc.hasFullBook ? `<span class="badge badge-accent" style="margin-left:6px;">📚 Hela Boken!</span>` : ''}
+                  ${calc.hasFullBook ? `<span class="badge badge-accent">📚 Hela Boken!</span>` : ''}
+                  ${calc.exactDealBonus > 0 ? `<span class="badge badge-success">🎯 +${calc.exactDealBonus} p</span>` : ''}
                 </div>
                 <span id="canastaLiveTotal_${idx}" class="badge ${calc.total > 0 ? 'badge-success' : (calc.total < 0 ? 'badge-danger' : 'badge-neutral')} num" style="font-size:14px;">
                   ${sign}${calc.total.toLocaleString('sv-SE')} p
@@ -195,6 +234,12 @@
               </div>
 
               <label class="field-label" style="font-size:11px;">Boken &amp; kanastor</label>
+              <div style="margin-bottom:8px;">
+                <button type="button" class="btn ${calc.hasFullBook ? 'btn-accent' : 'btn-secondary'} btn-sm btn-block"
+                  onclick="window.App.toggleCanastaFullBook(${idx})">
+                  ${calc.hasFullBook ? '✓ Hela Boken vald (4 800 p) – tryck för att ta bort' : '📚 Hela Boken på ett klick (+4 800 p)'}
+                </button>
+              </div>
               <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:8px; margin-bottom:10px;">
                 ${renderStepperPill(idx, 'redCanasta', 'Ren kanasta', '+500', d.redCanasta)}
                 ${renderStepperPill(idx, 'blackCanasta', 'Oren kanasta', '+300', d.blackCanasta)}
@@ -305,6 +350,7 @@
           <ul>
             <li><strong>4 kortlekar + 8 jokrar</strong> används.</li>
             <li>Varje spelare börjar med <strong>15 kort på handen</strong> och <strong>11 kort i sin extra hög</strong> ("högen" / foten).</li>
+            <li><strong>Exakt utdelning (+100 p):</strong> Om den som delar ut till 15-högarna eller 11-högarna höftar fram exakt rätt antal kort blir det <strong>+100 poäng</strong>.</li>
             <li>Man får ta upp sin 11-kortshög först när laget/spelaren har <strong>avslutat sin första kanasta</strong>.</li>
             <li><strong>2 spelare:</strong> Spelas var för sig med samma regler som för 4 spelare (minst 7 kort i varje kanasta).</li>
             <li><strong>3 spelare:</strong> Spelas var för sig. Specialregel: det räcker med <strong>5 st 7:or</strong> till 7:or-kanastan!</li>
@@ -368,7 +414,7 @@
           <div class="card-header">
             <h2 class="card-title">📚 Kanasta (Mål: ${target.toLocaleString('sv-SE')} p)</h2>
             <div style="display:flex; gap:6px;">
-              <button class="btn btn-secondary btn-xs" onclick="window.App.openCanastaSettingsModal('${match.id}')">⚙ Husegler</button>
+              <button class="btn btn-secondary btn-xs" onclick="window.App.openCanastaSettingsModal('${match.id}')">⚙ Inställningar</button>
               <button class="btn btn-danger-soft btn-xs" onclick="window.App.confirmFinishEarly('${match.id}')">Avsluta</button>
             </div>
           </div>
@@ -438,20 +484,31 @@
         ` : ''}
 
         ${isFour ? `
-          <div style="margin-bottom:12px;">
-            <label class="field-label">Spelform (4 spelare)</label>
-            <select id="canPlayMode" onchange="document.getElementById('canPairsBox').style.display = this.value==='pairs'?'block':'none';">
-              <option value="pairs" selected>Spela i par (2 lag om 2 spelare)</option>
-              <option value="solo">Alla mot alla (4 enskilda)</option>
-            </select>
+          <div class="alert alert-accent" style="margin-bottom:10px;">
+            <strong>4 spelare:</strong> Spelas alltid i <strong>2 par</strong> (partners sitter mittemot varandra).
           </div>
           <div id="canPairsBox" class="info-box" style="margin-bottom:12px;">
-            <div class="flex-between">
-              <div>
-                <strong>Lag 1:</strong> ${App.esc(curPair[0])}<br>
-                <strong>Lag 2:</strong> ${App.esc(curPair[1])}
-              </div>
-              <button class="btn btn-secondary btn-xs" onclick="window.App.cycleCanastaPairs()">Byt par</button>
+            <label class="field-label" style="font-size:11px; margin-bottom:6px;">
+              Välj partner till ${App.esc(players[0])} (Lag 1):
+            </label>
+            <div class="chip-wrap" style="margin-bottom:10px;">
+              ${[
+                { pIdx: 1, comboIdx: 1 },
+                { pIdx: 2, comboIdx: 0 },
+                { pIdx: 3, comboIdx: 2 }
+              ].map(opt => {
+                const active = (pairPresetIndex % 3) === opt.comboIdx;
+                return `
+                  <button type="button" class="btn ${active ? 'btn-primary' : 'btn-secondary'} btn-xs"
+                    onclick="window.App.selectCanastaPairPreset(${opt.comboIdx})">
+                    ${active ? '✓ ' : ''}${App.esc(players[opt.pIdx])}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div style="font-size:13px; line-height:1.5;">
+              <strong>Lag 1:</strong> ${App.esc(curPair[0])}<br>
+              <strong>Lag 2:</strong> ${App.esc(curPair[1])}
             </div>
           </div>
         ` : ''}
@@ -473,16 +530,15 @@
       `);
     },
 
-    cycleCanastaPairs() {
-      pairPresetIndex = (pairPresetIndex + 1) % 3;
+    selectCanastaPairPreset(idx) {
+      pairPresetIndex = idx;
       App.openStartCanastaModal();
     },
 
     startCanastaGame() {
       const players = App.state.lobbyPlayers;
       const isFour = players.length === 4;
-      const playMode = isFour ? (document.getElementById('canPlayMode')?.value || 'pairs') : 'solo';
-      const isPairs = isFour && playMode === 'pairs';
+      const isPairs = isFour;
       const competitors = isPairs ? getPairCombinations(players)[pairPresetIndex % 3] : [...players];
 
       const targetScore = Math.max(1000, Number(document.getElementById('canTarget')?.value) || 21000);
@@ -514,6 +570,41 @@
       App.render();
     },
 
+    toggleCanastaFullBook(idx) {
+      const d = canastaDraft.players[idx];
+      if (!d) return;
+      const hasFullBook = d.redCanasta >= 1 && d.blackCanasta >= 1 && d.wildCanasta >= 1 && d.sevensCanasta >= 1;
+      if (hasFullBook) {
+        d.redCanasta = Math.max(0, d.redCanasta - 1);
+        d.blackCanasta = Math.max(0, d.blackCanasta - 1);
+        d.wildCanasta = Math.max(0, d.wildCanasta - 1);
+        d.sevensCanasta = Math.max(0, d.sevensCanasta - 1);
+      } else {
+        d.redCanasta = Math.max(1, d.redCanasta);
+        d.blackCanasta = Math.max(1, d.blackCanasta);
+        d.wildCanasta = Math.max(1, d.wildCanasta);
+        d.sevensCanasta = Math.max(1, d.sevensCanasta);
+        App.showToast('📚 Hela Boken (+4 800 p) vald!');
+      }
+      App.render();
+    },
+
+    stepCanastaExactDeal(matchId, idx, delta) {
+      const match = App.state.ongoingMatches.find(m => m.id === matchId);
+      if (!match) return;
+      if (!Array.isArray(match.pendingExactDeals) || match.pendingExactDeals.length !== match.players.length) {
+        match.pendingExactDeals = Array(match.players.length).fill(0);
+      }
+      const next = Math.max(0, (Number(match.pendingExactDeals[idx]) || 0) + delta);
+      match.pendingExactDeals[idx] = next;
+      match.updatedAt = Date.now();
+      App.saveState();
+      if (delta > 0) {
+        App.showToast(`🎯 ${match.players[idx]}: +${next * 100} p för exakt utdelning`);
+      }
+      App.render();
+    },
+
     toggleCanastaWentOut(idx) {
       const wasOut = canastaDraft.players[idx].wentOut;
       canastaDraft.players.forEach(d => { d.wentOut = false; });
@@ -525,7 +616,8 @@
       const d = canastaDraft.players[idx];
       if (!d) return;
       d[field] = Math.max(0, parseInt(raw, 10) || 0);
-      const calc = calcCanastaDraft(d);
+      const match = App.getActiveMatch();
+      const calc = calcCanastaDraft(d, getExactDealCount(match, idx));
       const totalEl = document.getElementById(`canastaLiveTotal_${idx}`);
       const breakEl = document.getElementById(`canastaBreakdown_${idx}`);
       if (totalEl) {
@@ -596,8 +688,12 @@
     saveCanastaRound(matchId) {
       const match = App.state.ongoingMatches.find(m => m.id === matchId);
       if (!match) return;
-      const scores = canastaDraft.players.map(d => calcCanastaDraft(d).total);
+      ensureCanastaDraft(match);
+      const scores = canastaDraft.players.map((d, idx) =>
+        calcCanastaDraft(d, getExactDealCount(match, idx)).total
+      );
       match.rounds.push({ scores });
+      match.pendingExactDeals = Array(match.players.length).fill(0);
       match.updatedAt = Date.now();
       canastaDraft = { matchId: null, players: [] };
       App.saveState();
@@ -621,7 +717,7 @@
       const s = match.settings || {};
       App.openModal(`
         <div class="modal-header">
-          <h3 class="modal-title">Kanasta – Husregler</h3>
+          <h3 class="modal-title">Kanasta – Inställningar</h3>
           <button class="btn btn-secondary btn-sm" onclick="window.App.closeModal()">Stäng</button>
         </div>
         <div style="margin-bottom:12px;">

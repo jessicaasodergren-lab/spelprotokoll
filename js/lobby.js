@@ -67,7 +67,7 @@
 
         <div class="divider"></div>
 
-        <label class="field-label">Turordning i matchen (använd pilarna för att byta plats)</label>
+        <label class="field-label">Turordning runt bordet (pilarna ändrar ordning • ev. par väljs i spelet)</label>
         <div class="player-list">${playerRows}</div>
       </div>
     `;
@@ -134,7 +134,11 @@
               <div class="game-icon-box">${icons.canasta}</div>
               <div class="game-tile-title">Kanasta</div>
             </div>
-            <div class="game-tile-desc">2, 3 eller 4 spelare • Boken (5 000 p) &amp; regelguide.</div>
+            <div class="game-tile-desc">
+              ${count === 4
+                ? '4 spelare • Spelas i 2 par (par väljer du i nästa steg).'
+                : '2, 3 eller 4 spelare • Boken (5 000 p) &amp; regelguide.'}
+            </div>
           </button>
 
           <button class="game-tile" onclick="window.App.startYatzyGame()" ${!canStartYatzy ? 'disabled' : ''}>
